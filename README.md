@@ -160,5 +160,5 @@ Fumic is licensed under the [GNU General Public License v3.0](LICENSE).
 
 - GitHub: [UnExplainableFish52](https://github.com/UnExplainableFish52)
 - Email: sharma@saksham.info.np
-- Email: contactsaksham52@gmail.com
+- Email: contactfishydev52@gmail.com
 - Email: info@sakshamsharma.com.np
