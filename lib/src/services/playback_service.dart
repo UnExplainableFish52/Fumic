@@ -6,6 +6,7 @@ import '../models/media_item.dart';
 class PlaybackSnapshot {
   const PlaybackSnapshot({
     this.currentItem,
+    this.embeddedTitle,
     this.playing = false,
     this.shuffle = true,
     this.loop = false,
@@ -19,6 +20,7 @@ class PlaybackSnapshot {
   });
 
   final MediaItem? currentItem;
+  final String? embeddedTitle;
   final bool playing;
   final bool shuffle;
   final bool loop;
@@ -33,6 +35,8 @@ class PlaybackSnapshot {
   PlaybackSnapshot copyWith({
     MediaItem? currentItem,
     bool clearCurrentItem = false,
+    String? embeddedTitle,
+    bool clearEmbeddedTitle = false,
     bool? playing,
     bool? shuffle,
     bool? loop,
@@ -45,8 +49,15 @@ class PlaybackSnapshot {
     String? error,
     bool clearError = false,
   }) {
+    final item = clearCurrentItem ? null : currentItem ?? this.currentItem;
     return PlaybackSnapshot(
-      currentItem: clearCurrentItem ? null : currentItem ?? this.currentItem,
+      currentItem: item,
+      embeddedTitle: clearCurrentItem || clearEmbeddedTitle
+          ? null
+          : embeddedTitle ??
+                (item?.path == this.currentItem?.path
+                    ? this.embeddedTitle
+                    : null),
       playing: playing ?? this.playing,
       shuffle: shuffle ?? this.shuffle,
       loop: loop ?? this.loop,

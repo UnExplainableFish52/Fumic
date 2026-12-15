@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
-import 'fake_spectrum_generator.dart';
+import 'amplitude_frame_generator.dart';
+import 'music_energy_service.dart';
 import 'particle.dart';
 import 'spectrum_frame.dart';
 import 'visualizer_settings.dart';
@@ -16,9 +17,10 @@ class TrapVisualizerController extends ChangeNotifier {
     required this.playing,
     required double volume,
     this.active = true,
+    this.readEnergy,
   }) : _seed = _safeSeed(seed),
        volume = volume.clamp(0.0, 1.0).toDouble(),
-       _generator = FakeSpectrumGenerator(_safeSeed(seed)),
+       _generator = AmplitudeFrameGenerator(_safeSeed(seed)),
        frame = SpectrumFrame.silence(settings.effectiveWaveformBars) {
     _particleRandom = math.Random(_seed ^ 0x2c57);
     _ticker = vsync.createTicker(_tick);
@@ -28,7 +30,7 @@ class TrapVisualizerController extends ChangeNotifier {
 
   late final Ticker _ticker;
   late math.Random _particleRandom;
-  final FakeSpectrumGenerator _generator;
+  final AmplitudeFrameGenerator _generator;
   int _seed;
   Duration _lastFrameElapsed = Duration.zero;
 
@@ -36,6 +38,13 @@ class TrapVisualizerController extends ChangeNotifier {
   bool playing;
   bool active;
   double volume;
+  final MusicEnergy Function()? readEnergy;
+
+  void resetMotion() {
+    _generator.reset(_seed);
+    frame = SpectrumFrame.silence(settings.effectiveWaveformBars);
+  }
+
   SpectrumFrame frame;
   List<VisualizerParticle> particles = const [];
 
@@ -56,6 +65,7 @@ class TrapVisualizerController extends ChangeNotifier {
     final oldBars = this.settings.effectiveWaveformBars;
     final oldParticleCount = this.settings.effectiveParticleCount;
     final oldEnabled = this.settings.enabled;
+    final wasActive = _ticker.isActive;
 
     if (settings != null) {
       this.settings = settings;
@@ -68,13 +78,15 @@ class TrapVisualizerController extends ChangeNotifier {
       this.volume = volume.clamp(0.0, 1.0).toDouble();
     }
     final nextSeed = seed == null ? _seed : _safeSeed(seed);
-    if (nextSeed != _seed) {
+    final seedChanged = nextSeed != _seed;
+    if (seedChanged) {
       _seed = nextSeed;
       _generator.reset(_seed);
       _particleRandom = math.Random(_seed ^ 0x2c57);
       _configureParticles();
       frame = SpectrumFrame.silence(this.settings.effectiveWaveformBars);
-    } else if (oldParticleCount != this.settings.effectiveParticleCount) {
+    } else if (oldParticleCount != this.settings.effectiveParticleCount ||
+        oldEnabled != this.settings.enabled) {
       _configureParticles();
     }
 
@@ -83,7 +95,7 @@ class TrapVisualizerController extends ChangeNotifier {
     }
 
     _syncTicker();
-    if (oldEnabled != this.settings.enabled || !_ticker.isActive) {
+    if (settings != null || seedChanged || wasActive != _ticker.isActive) {
       notifyListeners();
     }
   }
@@ -115,6 +127,7 @@ class TrapVisualizerController extends ChangeNotifier {
       settings: settings,
       playing: playing,
       volume: volume,
+      signal: readEnergy?.call() ?? MusicEnergy.silence,
     );
     _advanceParticles(delta.clamp(0.0, 0.08).toDouble());
     notifyListeners();
@@ -147,7 +160,7 @@ class TrapVisualizerController extends ChangeNotifier {
   }
 
   void _syncTicker() {
-    if (settings.enabled && playing && active && volume > 0.001) {
+    if (settings.enabled && playing && active) {
       if (!_ticker.isActive) {
         _lastFrameElapsed = Duration.zero;
         _ticker.start();
@@ -156,9 +169,9 @@ class TrapVisualizerController extends ChangeNotifier {
     }
     if (_ticker.isActive) {
       _ticker.stop();
+      _lastFrameElapsed = Duration.zero;
+      resetMotion();
     }
-    _lastFrameElapsed = Duration.zero;
-    frame = SpectrumFrame.silence(settings.effectiveWaveformBars);
   }
 
   static int _safeSeed(int seed) => seed & 0x3fffffff;

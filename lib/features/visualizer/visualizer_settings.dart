@@ -2,6 +2,9 @@ import '../../src/models/fumic_theme_choice.dart';
 
 import 'visualizer_quality.dart';
 import 'visualizer_background.dart';
+import 'visualizer_style.dart';
+
+export 'visualizer_style.dart';
 
 class VisualizerSettings {
   const VisualizerSettings({
@@ -14,7 +17,7 @@ class VisualizerSettings {
     this.cardOpacity = 0.35,
     this.backgroundOpacity = 0.42,
     bool? particles,
-    this.showArtwork = true,
+    this.showArtwork = false,
     this.startFullscreen = true,
     this.showPlayerControls = true,
     this.playerControlsHideDelaySeconds = 5,
@@ -22,6 +25,9 @@ class VisualizerSettings {
     this.waveformBars = 128,
     int? particleCount,
     this.glowStrength = VisualizerGlowStrength.off,
+    this.style = VisualizerStyle.spectrum,
+    this.spectrum = const SpectrumSettings(),
+    this.suspendWhenUnfocused = true,
     this.intensity = VisualizerIntensity.medium,
     this.backgroundMotion = true,
     this.logoPulse = true,
@@ -37,8 +43,7 @@ class VisualizerSettings {
   final FumicThemeChoice appTheme;
   final bool enabled;
 
-  /// Kept for older persisted settings and tests. The new visualizer is fake
-  /// spectrum-first, so this no longer switches to real audio analysis.
+  // Retained for legacy settings compatibility.
   final bool performanceMode;
   final bool showBackgroundImage;
   final int backgroundIndex;
@@ -53,8 +58,11 @@ class VisualizerSettings {
       playerControlsHideDelaySeconds.clamp(0, 60);
   final int fps;
   final int waveformBars;
+  final VisualizerStyle style;
   final int particleCount;
   final VisualizerGlowStrength glowStrength;
+  final SpectrumSettings spectrum;
+  final bool suspendWhenUnfocused;
   final VisualizerIntensity intensity;
   final bool backgroundMotion;
   final bool logoPulse;
@@ -99,16 +107,15 @@ class VisualizerSettings {
     bool? backgroundMotion,
     bool? logoPulse,
     VisualizerQuality? quality,
+    VisualizerStyle? style,
+    SpectrumSettings? spectrum,
+    bool? suspendWhenUnfocused,
   }) {
-    final nextParticleCount =
-        particleCount ??
-        (particles == null
-            ? this.particleCount
-            : particles
-            ? 90
-            : 0);
     return VisualizerSettings(
       appTheme: appTheme ?? this.appTheme,
+      style: style ?? this.style,
+      spectrum: spectrum ?? this.spectrum,
+      suspendWhenUnfocused: suspendWhenUnfocused ?? this.suspendWhenUnfocused,
       enabled: enabled ?? this.enabled,
       performanceMode: performanceMode ?? this.performanceMode,
       showBackgroundImage: showBackgroundImage ?? this.showBackgroundImage,
@@ -134,7 +141,15 @@ class VisualizerSettings {
         waveformBars ?? this.waveformBars,
         allowedWaveformBars,
       ),
-      particleCount: _closestAllowed(nextParticleCount, allowedParticleCounts),
+      particleCount: _closestAllowed(
+        particleCount ??
+            (particles == null
+                ? this.particleCount
+                : particles
+                ? 90
+                : 0),
+        allowedParticleCounts,
+      ),
       glowStrength: glowStrength ?? this.glowStrength,
       intensity: intensity ?? this.intensity,
       backgroundMotion: backgroundMotion ?? this.backgroundMotion,
@@ -165,57 +180,44 @@ class VisualizerSettings {
   }
 
   factory VisualizerSettings.fromJson(Map<String, dynamic> json) {
-    final shouldApplyCurrentDefaults =
-        json['visualizerDefaultsVersion'] != defaultsVersion;
-    final legacyParticles = json['particles'] as bool?;
-    final rawParticleCount = (json['particleCount'] as num?)?.toInt();
+    final legacyParticles = _bool(json['particles'], false);
+    final rawParticleCount = _integer(json['particleCount']);
     return VisualizerSettings(
       appTheme: FumicThemeChoice.fromJson(json['appTheme']),
-      enabled: shouldApplyCurrentDefaults
-          ? true
-          : json['enabled'] as bool? ?? true,
-      performanceMode: json['performanceMode'] as bool? ?? false,
-      showBackgroundImage: shouldApplyCurrentDefaults
-          ? true
-          : json['showBackgroundImage'] as bool? ?? true,
-      backgroundIndex: _backgroundIndexFromJson(
-        json,
-        shouldApplyCurrentDefaults,
-      ),
+      style: VisualizerStyle.fromJson(json['style']),
+      spectrum: SpectrumSettings.fromJson(json['spectrum']),
+      suspendWhenUnfocused: _bool(json['suspendWhenUnfocused'], true),
+      enabled: _bool(json['enabled'], true),
+      performanceMode: _bool(json['performanceMode'], false),
+      showBackgroundImage: _bool(json['showBackgroundImage'], true),
+      backgroundIndex: _backgroundIndexFromJson(json),
       customBackgroundPath: _stringOrNull(json['customBackgroundPath']),
-      cardOpacity: _opacity(
-        (json['cardOpacity'] as num?)?.toDouble() ?? 0.35,
-        0.35,
-      ),
+      cardOpacity: _opacity(_number(json['cardOpacity']) ?? 0.35, 0.35),
       backgroundOpacity: _opacity(
-        (json['backgroundOpacity'] as num?)?.toDouble() ?? 0.42,
+        _number(json['backgroundOpacity']) ?? 0.42,
         0.42,
       ),
       particles: legacyParticles,
-      showArtwork: json['showArtwork'] as bool? ?? true,
-      startFullscreen: json['startFullscreen'] as bool? ?? true,
-      showPlayerControls: json['showPlayerControls'] as bool? ?? true,
+      showArtwork: _bool(json['showArtwork'], false),
+      startFullscreen: _bool(json['startFullscreen'], true),
+      showPlayerControls: _bool(json['showPlayerControls'], true),
       playerControlsHideDelaySeconds:
-          (json['playerControlsHideDelaySeconds'] as num?)?.toInt() ?? 5,
-      fps: _closestAllowed((json['fps'] as num?)?.toInt() ?? 30, allowedFps),
+          _integer(json['playerControlsHideDelaySeconds']) ?? 5,
+      fps: _closestAllowed(_integer(json['fps']) ?? 30, allowedFps),
       waveformBars: _closestAllowed(
-        shouldApplyCurrentDefaults
-            ? 128
-            : (json['waveformBars'] as num?)?.toInt() ?? 128,
+        _integer(json['waveformBars']) ?? 128,
         allowedWaveformBars,
       ),
       particleCount: _closestAllowed(
-        shouldApplyCurrentDefaults
-            ? 0
-            : rawParticleCount ?? (legacyParticles == true ? 90 : 0),
+        rawParticleCount ?? (legacyParticles == true ? 90 : 0),
         allowedParticleCounts,
       ),
-      glowStrength: shouldApplyCurrentDefaults
+      glowStrength: json['glowStrength'] == null
           ? VisualizerGlowStrength.off
           : VisualizerGlowStrength.fromJson(json['glowStrength']),
       intensity: VisualizerIntensity.fromJson(json['intensity']),
-      backgroundMotion: json['backgroundMotion'] as bool? ?? true,
-      logoPulse: json['logoPulse'] as bool? ?? true,
+      backgroundMotion: _bool(json['backgroundMotion'], true),
+      logoPulse: _bool(json['logoPulse'], true),
       quality: VisualizerQuality.fromJson(json['quality']),
     );
   }
@@ -233,13 +235,16 @@ class VisualizerSettings {
       'cardOpacity': effectiveCardOpacity,
       'backgroundOpacity': effectiveBackgroundOpacity,
       'particles': particles,
+      'style': style.name,
+      'spectrum': spectrum.toJson(),
+      'suspendWhenUnfocused': suspendWhenUnfocused,
       'showArtwork': showArtwork,
       'startFullscreen': startFullscreen,
       'showPlayerControls': showPlayerControls,
       'playerControlsHideDelaySeconds': effectivePlayerControlsHideDelaySeconds,
       'fps': effectiveFps,
       'waveformBars': effectiveWaveformBars,
-      'particleCount': effectiveParticleCount,
+      'particleCount': _closestAllowed(particleCount, allowedParticleCounts),
       'glowStrength': glowStrength.name,
       'intensity': intensity.name,
       'backgroundMotion': backgroundMotion,
@@ -249,10 +254,7 @@ class VisualizerSettings {
     };
   }
 
-  static int _backgroundIndexFromJson(
-    Map<String, dynamic> json,
-    bool applyDefaults,
-  ) {
+  static int _backgroundIndexFromJson(Map<String, dynamic> json) {
     final id = json['backgroundId'];
     if (id is String) {
       final index = VisualizerBackground.presets.indexWhere(
@@ -260,8 +262,7 @@ class VisualizerSettings {
       );
       return index < 0 ? 0 : index;
     }
-    if (applyDefaults) return 0;
-    final index = (json['backgroundIndex'] as num?)?.toInt();
+    final index = _integer(json['backgroundIndex']);
     if (index == null) return 0;
     if (json['backgroundCatalogVersion'] !=
         VisualizerBackground.catalogVersion) {
@@ -269,6 +270,12 @@ class VisualizerSettings {
     }
     return index.clamp(0, VisualizerBackground.presets.length - 1);
   }
+
+  static bool _bool(Object? value, bool fallback) =>
+      value is bool ? value : fallback;
+  static double? _number(Object? value) =>
+      value is num && value.isFinite ? value.toDouble() : null;
+  static int? _integer(Object? value) => _number(value)?.toInt();
 
   static int _closestAllowed(int value, List<int> allowed) {
     return allowed.reduce((best, option) {

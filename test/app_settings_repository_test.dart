@@ -5,17 +5,25 @@ import 'package:fumic/src/models/visualizer_settings.dart';
 import 'package:fumic/src/services/app_settings_repository.dart';
 
 void main() {
-  test('application theme survives JSON disk persistence', () async {
-    final directory = await Directory.systemTemp.createTemp('fumic_theme_');
+  test('theme and Spectrum settings survive JSON disk persistence', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'fumic_visualizer_',
+    );
     addTearDown(() => directory.delete(recursive: true));
     final repository = JsonAppSettingsRepository(supportDirectory: directory);
-    await repository.saveVisualizerSettings(
-      const VisualizerSettings(appTheme: FumicThemeChoice.original),
+    final settings = VisualizerSettings(
+      appTheme: FumicThemeChoice.original,
+      showArtwork: false,
+      enabled: false,
+      suspendWhenUnfocused: false,
+      particleCount: 40,
+      spectrum: const SpectrumSettings(
+        palette: SpectrumPalette.cyan,
+      ).applyProfile(SpectrumProfile.lightweight),
     );
-    expect(
-      (await repository.loadVisualizerSettings()).appTheme,
-      FumicThemeChoice.original,
-    );
+    await repository.saveVisualizerSettings(settings);
+    final restored = await repository.loadVisualizerSettings();
+    expect(restored.toJson(), settings.toJson());
   });
 
   test(

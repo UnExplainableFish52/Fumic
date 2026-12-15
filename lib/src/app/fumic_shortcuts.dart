@@ -421,17 +421,17 @@ const fumicShortcutCatalog = [
   ),
   FumicShortcutEntry(
     keys: 'G',
-    action: 'Cycle Visualizer Quality',
+    action: 'Cycle Spectrum performance or Neon Ring quality',
     section: 'Interface',
   ),
   FumicShortcutEntry(
     keys: 'P',
-    action: 'Toggle Visualizer Particles',
+    action: 'Toggle Neon Ring particles',
     section: 'Interface',
   ),
   FumicShortcutEntry(
     keys: 'Up / Down in Visualizer',
-    action: 'Visualizer Intensity Up / Down',
+    action: 'Neon Ring intensity up / down',
     section: 'Interface',
   ),
   FumicShortcutEntry(

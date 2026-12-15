@@ -577,14 +577,32 @@ class FumicController extends ChangeNotifier {
   }
 
   Future<void> cycleVisualizerQuality() {
-    return updateVisualizerSettings(visualizerSettings.cycleQuality());
+    final settings = visualizerSettings;
+    if (!settings.enabled) return Future<void>.value();
+    if (settings.style == VisualizerStyle.neonRing) {
+      return updateVisualizerSettings(settings.cycleQuality());
+    }
+    final presets = SpectrumProfile.values;
+    final current = settings.spectrum.profile?.index ?? -1;
+    final next = presets[(current + 1) % presets.length];
+    return updateVisualizerSettings(
+      settings.copyWith(spectrum: settings.spectrum.applyProfile(next)),
+    );
   }
 
   Future<void> toggleVisualizerParticles() {
+    if (!visualizerSettings.enabled ||
+        visualizerSettings.style != VisualizerStyle.neonRing) {
+      return Future<void>.value();
+    }
     return updateVisualizerSettings(visualizerSettings.toggleParticles());
   }
 
   Future<void> adjustVisualizerIntensity(int delta) {
+    if (!visualizerSettings.enabled ||
+        visualizerSettings.style != VisualizerStyle.neonRing) {
+      return Future<void>.value();
+    }
     return updateVisualizerSettings(visualizerSettings.adjustIntensity(delta));
   }
 
@@ -754,6 +772,7 @@ class FumicController extends ChangeNotifier {
     if (_foregroundActive) playbackProgress.value = nextPlayback;
     // Position and buffer events belong to the controls, not the library.
     if (identical(previous.currentItem, nextPlayback.currentItem) &&
+        previous.embeddedTitle == nextPlayback.embeddedTitle &&
         previous.playing == nextPlayback.playing &&
         previous.shuffle == nextPlayback.shuffle &&
         previous.loop == nextPlayback.loop &&

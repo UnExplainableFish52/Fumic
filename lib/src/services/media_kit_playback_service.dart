@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as p;
 
 import '../models/media_item.dart';
 import '../models/media_kind.dart';
@@ -20,9 +21,7 @@ class MediaKitPlaybackService extends PlaybackService {
       _player.stream.position.listen(
         (value) => _setSnapshot(_snapshot.copyWith(position: value)),
       ),
-      _player.stream.duration.listen(
-        (value) => _setSnapshot(_snapshot.copyWith(duration: value)),
-      ),
+      _player.stream.duration.listen(_onDuration),
       _player.stream.volume.listen(
         (value) => _setSnapshot(_snapshot.copyWith(volume: value / 100)),
       ),
@@ -53,6 +52,9 @@ class MediaKitPlaybackService extends PlaybackService {
   List<MediaItem> _queue = const [];
   List<int> _playbackOrder = const [];
   int _index = -1;
+  int _openGeneration = 0;
+  int? _openedGeneration;
+  bool _retriedTitle = false;
   PlaybackSnapshot _snapshot = const PlaybackSnapshot();
 
   @override
@@ -163,6 +165,7 @@ class MediaKitPlaybackService extends PlaybackService {
 
   @override
   void dispose() {
+    _openGeneration++;
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -173,6 +176,60 @@ class MediaKitPlaybackService extends PlaybackService {
   void _setSnapshot(PlaybackSnapshot snapshot) {
     _snapshot = snapshot;
     notifyListeners();
+  }
+
+  void _onDuration(Duration duration) {
+    final generation = _openGeneration;
+    _setSnapshot(_snapshot.copyWith(duration: duration));
+    final item = _snapshot.currentItem;
+    if (duration > Duration.zero &&
+        generation == _openGeneration &&
+        _openedGeneration == generation &&
+        !_retriedTitle &&
+        _snapshot.embeddedTitle == null &&
+        item != null &&
+        item.kind == MediaKind.audio) {
+      _retriedTitle = true;
+      unawaited(_readEmbeddedTitle(item.path, generation));
+    }
+  }
+
+  Future<void> _readEmbeddedTitle(String path, int generation) async {
+    final platform = _player.platform;
+    if (platform is! NativePlayer) return;
+    try {
+      final title = (await platform.getProperty(
+        'metadata/by-key/title',
+        waitForInitialization: false,
+      )).trim();
+      if (title.isEmpty || generation != _openGeneration) return;
+
+      // The native player can still be reporting the previous file after open.
+      final nativePath = await platform.getProperty(
+        'path',
+        waitForInitialization: false,
+      );
+      final uri = Uri.tryParse(nativePath);
+      final source = uri?.scheme == 'file' ? uri!.toFilePath() : nativePath;
+      if (generation == _openGeneration &&
+          p.equals(_localPath(source), _localPath(path)) &&
+          _snapshot.embeddedTitle != title) {
+        _setSnapshot(_snapshot.copyWith(embeddedTitle: title));
+      }
+    } on Object {
+      // The player can close before a pending metadata read completes.
+    }
+  }
+
+  String _localPath(String path) {
+    // libmpv may return an extended-length Windows path for a normal file URI.
+    const extended = r'\\?\';
+    const unc = r'\\?\UNC\';
+    if (p.style != p.Style.windows || !path.startsWith(extended)) return path;
+    if (path.toUpperCase().startsWith(unc)) {
+      return r'\\' + path.substring(unc.length);
+    }
+    return path.substring(extended.length);
   }
 
   Future<void> _advancePlaybackOrder(int delta) async {
@@ -204,6 +261,7 @@ class MediaKitPlaybackService extends PlaybackService {
       return;
     }
     final safeIndex = queueIndex.clamp(0, _queue.length - 1).toInt();
+    final generation = ++_openGeneration;
     _index = safeIndex;
     final item = _queue[_index];
     if (item.kind == MediaKind.video && _videoController == null) {
@@ -215,6 +273,7 @@ class MediaKitPlaybackService extends PlaybackService {
     _setSnapshot(
       _snapshot.copyWith(
         currentItem: item,
+        clearEmbeddedTitle: true,
         playing: play,
         position: Duration.zero,
         duration: Duration.zero,
@@ -227,6 +286,11 @@ class MediaKitPlaybackService extends PlaybackService {
       item.kind == MediaKind.video ? VideoTrack.auto() : VideoTrack.no(),
     );
     await _player.open(Media(Uri.file(item.path).toString()), play: play);
+    if (generation == _openGeneration && item.kind == MediaKind.audio) {
+      _openedGeneration = generation;
+      _retriedTitle = _snapshot.duration > Duration.zero;
+      unawaited(_readEmbeddedTitle(item.path, generation));
+    }
   }
 
   Future<void> _applyPlaylistMode() {

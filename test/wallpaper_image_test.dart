@@ -20,6 +20,24 @@ void main() {
     expect(VisualizerBackground.presets[5].name, 'Night Girl');
   });
 
+  test(
+    'the new Fumic wallpaper is the default and keeps its saved identity',
+    () {
+      const asset = 'icons/backgrounds/fumic-wallpaper.png';
+      expect(const VisualizerSettings().background.asset, asset);
+      expect(
+        VisualizerSettings.fromJson({'backgroundId': 'fumic'}).background.asset,
+        asset,
+      );
+      expect(
+        VisualizerSettings.fromJson({
+          'backgroundId': 'tanjiro',
+        }).background.asset,
+        'icons/viz_bg2.jpg',
+      );
+    },
+  );
+
   testWidgets('replaced wallpapers leave the cache without clearing artwork', (
     tester,
   ) async {

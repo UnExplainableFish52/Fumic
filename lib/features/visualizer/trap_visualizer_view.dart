@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../src/models/media_item.dart';
 import '../../src/services/playback_service.dart';
@@ -9,6 +10,8 @@ import '../../src/theme/fumic_theme.dart';
 import 'trap_visualizer_painter.dart';
 import 'visualizer_controller.dart';
 import 'visualizer_settings.dart';
+import 'music_energy_service.dart';
+import 'playback_energy_clock.dart';
 
 class TrapVisualizerView extends StatefulWidget {
   const TrapVisualizerView({
@@ -16,11 +19,15 @@ class TrapVisualizerView extends StatefulWidget {
     required this.item,
     required this.playback,
     required this.settings,
+    this.playbackProgress,
+    this.active,
   });
 
   final MediaItem item;
   final PlaybackSnapshot playback;
   final VisualizerSettings settings;
+  final ValueListenable<PlaybackSnapshot>? playbackProgress;
+  final ValueListenable<bool>? active;
 
   @override
   State<TrapVisualizerView> createState() => _TrapVisualizerViewState();
@@ -29,40 +36,84 @@ class TrapVisualizerView extends StatefulWidget {
 class _TrapVisualizerViewState extends State<TrapVisualizerView>
     with SingleTickerProviderStateMixin {
   late final TrapVisualizerController _controller;
+  final _energy = MusicEnergyService();
+  final _clock = PlaybackEnergyClock();
+  String? _boundPath;
+  bool _visible = false;
 
   @override
   void initState() {
     super.initState();
+    _clock.update(widget.playback);
+    widget.playbackProgress?.addListener(_playbackChanged);
+    widget.active?.addListener(_playbackChanged);
     _controller = TrapVisualizerController(
       vsync: this,
       settings: widget.settings,
       seed: widget.item.path.hashCode,
-      playing: widget.playback.playing,
+      playing: false,
+      active: false,
       volume: widget.playback.volume,
+      readEnergy: () => _energy.sample(_clock.position),
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller.update(active: TickerMode.valuesOf(context).enabled);
+    _visible = TickerMode.valuesOf(context).enabled;
+    _playbackChanged();
   }
 
   @override
   void didUpdateWidget(covariant TrapVisualizerView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _controller.update(
-      settings: widget.settings,
-      seed: widget.item.path.hashCode,
-      playing: widget.playback.playing,
-      volume: widget.playback.volume,
-    );
+    if (oldWidget.playbackProgress != widget.playbackProgress) {
+      oldWidget.playbackProgress?.removeListener(_playbackChanged);
+      widget.playbackProgress?.addListener(_playbackChanged);
+    }
+    if (oldWidget.active != widget.active) {
+      oldWidget.active?.removeListener(_playbackChanged);
+      widget.active?.addListener(_playbackChanged);
+    }
+    if (oldWidget.settings != widget.settings ||
+        oldWidget.item.path != widget.item.path) {
+      _controller.update(
+        settings: widget.settings,
+        seed: widget.item.path.hashCode,
+      );
+    }
+    _playbackChanged();
   }
 
   @override
   void dispose() {
+    widget.playbackProgress?.removeListener(_playbackChanged);
+    widget.active?.removeListener(_playbackChanged);
+    _energy.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _playbackChanged() {
+    final playback = widget.playbackProgress?.value ?? widget.playback;
+    if (_clock.update(playback)) {
+      _controller.resetMotion();
+      _energy.cancel();
+    }
+    final playing =
+        _visible &&
+        (widget.active?.value ?? true) &&
+        widget.settings.enabled &&
+        playback.playing &&
+        !playback.buffering &&
+        playback.currentItem?.path == widget.item.path;
+    if (playing && _boundPath != widget.item.path) {
+      _boundPath = widget.item.path;
+      _energy.bind(widget.item.path);
+    }
+    if (!playing && _controller.playing) _energy.cancel();
+    _controller.update(playing: playing, active: _visible);
   }
 
   @override
@@ -101,9 +152,9 @@ class _TrapVisualizerViewState extends State<TrapVisualizerView>
                 if (widget.settings.showArtwork)
                   AnimatedBuilder(
                     animation: _controller,
-                    child: _CenterDisc(
+                    child: VisualizerArtwork(
                       item: widget.item,
-                      settings: widget.settings,
+                      neonGlow: true,
                       diameter: discDiameter,
                     ),
                     builder: (context, child) {
@@ -144,16 +195,17 @@ class TrapNationVisualizer extends StatelessWidget {
   }
 }
 
-class _CenterDisc extends StatelessWidget {
-  const _CenterDisc({
+class VisualizerArtwork extends StatelessWidget {
+  const VisualizerArtwork({
+    super.key,
     required this.item,
-    required this.settings,
     required this.diameter,
+    this.neonGlow = false,
   });
 
   final MediaItem item;
-  final VisualizerSettings settings;
   final double diameter;
+  final bool neonGlow;
 
   @override
   Widget build(BuildContext context) {
@@ -168,38 +220,35 @@ class _CenterDisc extends StatelessWidget {
         shape: BoxShape.circle,
         color: palette.artworkBackdrop,
         border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
-        boxShadow: [
-          BoxShadow(
-            color: colors.first.withValues(alpha: 0.42),
-            blurRadius: 48,
-          ),
-          BoxShadow(
-            color: palette.accent.withValues(alpha: 0.20),
-            blurRadius: 24,
-          ),
-        ],
+        boxShadow: neonGlow
+            ? [
+                BoxShadow(
+                  color: colors.first.withValues(alpha: 0.42),
+                  blurRadius: 48,
+                ),
+                BoxShadow(
+                  color: palette.accent.withValues(alpha: 0.20),
+                  blurRadius: 24,
+                ),
+              ]
+            : null,
       ),
       clipBehavior: Clip.antiAlias,
-      child: _CenterDiscContent(item: item, settings: settings, colors: colors),
+      child: _CenterDiscContent(item: item, colors: colors),
     );
   }
 }
 
 class _CenterDiscContent extends StatelessWidget {
-  const _CenterDiscContent({
-    required this.item,
-    required this.settings,
-    required this.colors,
-  });
+  const _CenterDiscContent({required this.item, required this.colors});
 
   final MediaItem item;
-  final VisualizerSettings settings;
   final List<Color> colors;
 
   @override
   Widget build(BuildContext context) {
     final thumbnailPath = item.thumbnailPath;
-    if (settings.showArtwork && thumbnailPath != null) {
+    if (thumbnailPath != null) {
       return Image.file(
         File(thumbnailPath),
         fit: BoxFit.cover,

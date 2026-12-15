@@ -10,9 +10,9 @@ Fumic is a free, open-source music and video player for Windows, built with Flut
 
 ## Preview
 
-[![Fumic promotional video preview](docs/assets/fumic-preview.gif)](Fumic_PV.mp4)
+![Fumic’s immersive player with the mirrored Spectrum visualizer in the Rainbow palette](docs/assets/fumic-spectrum-visualizer.png)
 
-Click the animated preview to watch the full 10-second video with sound.
+[Watch the Fumic promo video](Fumic_PV.mp4).
 
 ## Download
 
@@ -22,15 +22,15 @@ Click the animated preview to watch the full 10-second video with sound.
 
 Get Fumic from the [Microsoft Store](https://apps.microsoft.com/store/detail/9P1F9S2TDBWJ?cid=DevShareMWAPCS). This Store link stays the same for all future updates.
 
-You can also download [Fumic 2.6.4 for Windows x64](https://github.com/UnExplainableFish52/Fumic/releases/tag/v2.6.4) directly, or browse [all releases](https://github.com/UnExplainableFish52/Fumic/releases).
+You can also download [Fumic 2.7.0 for Windows x64](https://github.com/UnExplainableFish52/Fumic/releases/tag/v2.7.0) directly, or browse [all releases](https://github.com/UnExplainableFish52/Fumic/releases).
 
 | Download | How to use it |
 | --- | --- |
-| `Fumic-Setup-2.6.4-windows-x64.exe` | Run the installer to install Fumic. |
-| `Fumic-2.6.4-windows-x64-portable.zip` | Extract the ZIP, then run `fumic.exe` from the extracted folder. Keep the other files alongside it. |
+| `Fumic-Setup-2.7.0-windows-x64.exe` | Run the installer to install Fumic. |
+| `Fumic-2.7.0-windows-x64-portable.zip` | Extract the ZIP, then run `fumic.exe` from the extracted folder. Keep the other files alongside it. |
 | `SHA256SUMS.txt` | SHA-256 checksums for verifying the downloads. |
 
-See the [2.6.4 release notes](docs/RELEASE_NOTES_2.6.4.md) for the latest changes.
+See the [2.7.0 release notes](docs/RELEASE_NOTES_2.7.0.md) for the latest changes.
 
 ## Features
 
@@ -39,9 +39,9 @@ See the [2.6.4 release notes](docs/RELEASE_NOTES_2.6.4.md) for the latest change
 - **Playlists:** Create and rename playlists, add tracks, and keep favourites in the built-in `Favourites` playlist.
 - **Playback controls:** Seek, shuffle the queue, loop the current track, adjust volume, and change playback speed from 0.5× to 3×.
 - **Keyboard shortcuts:** Control playback, browse the library, manage playlists, and switch views from the keyboard.
-- **Customizable appearance:** Choose a bundled wallpaper or import your own image, adjust background and card opacity, and show or hide center artwork.
-- **Visualizer and full player:** Adjust visualizer quality, particles, glow, and intensity. Let player controls hide automatically, hide them manually, or use a wallpaper-only view.
-- **Background playback:** Minimize Fumic while music keeps playing. Visualizer animation stops and playback-driven UI updates are reduced while the app is inactive or minimized.
+- **Customizable appearance:** Switch between Material Dark and Original, choose a bundled wallpaper or import your own image, and adjust background and card opacity.
+- **Spectrum visualizer:** Real frequency bands with three performance profiles, four palettes, and mirrored or bottom-only placement. Neon Ring remains available.
+- **Background playback:** Minimize Fumic while music keeps playing. Visualization suspends while minimized and, by default, when the window loses focus.
 - **Local storage:** Settings, playlists, library paths, and artwork caches stay on your device. Fumic has no ads, analytics, telemetry, or cloud sync.
 
 ## Getting started
@@ -105,7 +105,7 @@ The **Keyboard Shortcuts** reference on the Info page (`Ctrl + I`) lists additio
 
 Full-player controls hide after 5 seconds of inactivity by default. Moving the pointer, touching the player, or using a playback shortcut shows them again. Change the delay or disable automatic hiding in **Settings > Playback > Full player controls**. Controls hidden manually with `B` stay hidden until you restore them with `B`, `Ctrl + B` in the full player, or the setting. The library's playback controls stay visible.
 
-For music with just a wallpaper, turn off **Settings > Visualizer > Enable visualizer effects**, open the full player with `F` or `E`, and hide the controls with `B`. To keep the effects but remove the center cover or logo, turn off **Settings > Appearance > Center artwork**. **Background opacity** adjusts wallpaper dimming independently.
+To listen without visualizer effects, turn off **Settings > Visualizer > Enable visualizer effects**. **Center artwork** in the same tab controls the album cover independently. Open the full player with `F` or `E` and press `B` to hide the controls while keeping the track title visible.
 
 ## Build from source
 
@@ -127,7 +127,7 @@ flutter run -d windows
 ### Release build
 
 ```powershell
-flutter build windows --release --build-name=2.6.4 --build-number=0
+flutter build windows --release --build-name=2.7.0 --build-number=0
 ```
 
 The Windows release output is generated in:

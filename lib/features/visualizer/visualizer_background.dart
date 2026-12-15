@@ -16,7 +16,7 @@ class VisualizerBackground {
     VisualizerBackground(
       id: 'fumic',
       name: 'Fumic',
-      asset: 'icons/viz_bg1.jpg',
+      asset: 'icons/backgrounds/fumic-wallpaper.png',
     ),
     VisualizerBackground(
       id: 'tanjiro',

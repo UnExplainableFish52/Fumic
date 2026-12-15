@@ -72,6 +72,7 @@ class FumicPalette {
   Color get errorBorder => _resolve(const Color(0xFFD96C7A), _error);
   Color get errorSurface => _resolve(const Color(0xFF3C252A), _errorContainer);
   Color get artworkBackdrop => _resolve(const Color(0xFF0D121B), _surface);
+  Color get immersiveTitle => const Color(0xFFA4DCE9);
   Color get legacyArtworkBackdrop =>
       _resolve(const Color(0xFF101822), _surface);
   Color get artworkFallback => _resolve(const Color(0xFF111827), _raised);

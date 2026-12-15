@@ -1,10 +1,10 @@
-; Inno Setup script for Fumic 2.6.4.
+; Inno Setup script for Fumic.
 ; Build the Flutter release before compiling this installer:
-; flutter build windows --release --build-name=2.6.4 --build-number=0
+; flutter build windows --release --build-name=2.7.0 --build-number=0
 
 #define MyAppName "Fumic"
 #define MyAppFullName "Fumic"
-#define MyAppVersion "2.6.4"
+#define MyAppVersion "2.7.0"
 #define MyAppPublisher "Saksham Sharma"
 #define MyAppExeName "fumic.exe"
 
@@ -27,7 +27,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\..\dist
-OutputBaseFilename=Fumic-Setup-2.6.4-windows-x64
+OutputBaseFilename=Fumic-Setup-{#MyAppVersion}-windows-x64
 SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 UninstallDisplayName={#MyAppFullName}
 UninstallDisplayIcon={app}\{#MyAppExeName}

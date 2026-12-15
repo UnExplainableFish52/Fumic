@@ -304,140 +304,264 @@ class _VisualizerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsGroup(
-      icon: Icons.graphic_eq_rounded,
-      title: 'Visualizer',
-      subtitle:
-          'Set the mood with an animated spectrum while your music plays.',
-      actions: [_QualityPresets(settings: settings, onChanged: onChanged)],
+    final spectrum = settings.spectrum;
+    final spectrumSelected = settings.style == VisualizerStyle.spectrum;
+    final profile = spectrum.profile;
+    return Column(
       children: [
-        _SwitchTile(
-          icon: Icons.auto_awesome_motion_rounded,
-          title: 'Enable visualizer effects',
+        _SettingsGroup(
+          title: 'Basic',
+          subtitle: 'Choose how much work Fumic spends on visualization.',
+          children: [
+            _SwitchTile(
+              title: 'Enable visualizer effects',
+              subtitle:
+                  'Turn off animation and audio analysis during music playback.',
+              value: settings.enabled,
+              onChanged: (value) =>
+                  onChanged(settings.copyWith(enabled: value)),
+            ),
+            _SegmentedSettingTile<String>(
+              title: 'Spectrum performance',
+              subtitle:
+                  'Lightweight saves power. High adds detail and smoother motion.',
+              selected: profile?.name ?? 'custom',
+              enabled: settings.enabled && spectrumSelected,
+              segments: [
+                for (final preset in SpectrumProfile.values)
+                  ButtonSegment(value: preset.name, label: Text(preset.label)),
+                if (profile == null)
+                  const ButtonSegment(
+                    value: 'custom',
+                    label: Text('Custom'),
+                    enabled: false,
+                  ),
+              ],
+              onChanged: (value) => onChanged(
+                settings.copyWith(
+                  spectrum: spectrum.applyProfile(
+                    SpectrumProfile.values.byName(value),
+                  ),
+                ),
+              ),
+            ),
+            _SwitchTile(
+              title: 'Center artwork',
+              subtitle:
+                  'Show the album cover or Fumic logo even when effects are off.',
+              value: settings.showArtwork,
+              onChanged: (value) =>
+                  onChanged(settings.copyWith(showArtwork: value)),
+            ),
+            _SwitchTile(
+              title: 'Suspend visualization when unfocused',
+              subtitle:
+                  'Save power when using another app. Music keeps playing.',
+              value: settings.suspendWhenUnfocused,
+              onChanged: (value) =>
+                  onChanged(settings.copyWith(suspendWhenUnfocused: value)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _SettingsGroup(
+          title: 'Advanced',
           subtitle:
-              'Turn off to show only the wallpaper while music plays. Hide player controls for a clear view.',
-          value: settings.enabled,
-          onChanged: (value) => onChanged(settings.copyWith(enabled: value)),
-        ),
-        _SegmentedSettingTile<int>(
-          enabled: settings.enabled,
-          icon: Icons.speed_rounded,
-          title: 'Visualizer FPS',
-          subtitle: '30 FPS uses less power. 60 FPS gives smoother motion.',
-          selected: settings.effectiveFps,
-          segments: const [
-            ButtonSegment(value: 30, label: Text('30')),
-            ButtonSegment(value: 60, label: Text('60')),
-          ],
-          onChanged: (value) => onChanged(settings.copyWith(fps: value)),
-        ),
-        _SegmentedSettingTile<int>(
-          enabled: settings.enabled,
-          icon: Icons.graphic_eq_rounded,
-          title: 'Waveform detail',
-          subtitle: 'Choose how much detail appears around the spectrum ring.',
-          selected: settings.effectiveWaveformBars,
-          segments: const [
-            ButtonSegment(value: 64, label: Text('Low')),
-            ButtonSegment(value: 96, label: Text('Medium')),
-            ButtonSegment(value: 128, label: Text('High')),
-          ],
-          onChanged: (value) =>
-              onChanged(settings.copyWith(waveformBars: value)),
-        ),
-        _SegmentedSettingTile<int>(
-          enabled: settings.enabled,
-          icon: Icons.blur_on_rounded,
-          title: 'Particle count',
-          subtitle:
-              'Add floating particles, or turn them off for a calmer view.',
-          selected: settings.effectiveParticleCount,
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Off')),
-            ButtonSegment(value: 40, label: Text('Low')),
-            ButtonSegment(value: 90, label: Text('Medium')),
-            ButtonSegment(value: 150, label: Text('High')),
-          ],
-          onChanged: (value) =>
-              onChanged(settings.copyWith(particleCount: value)),
-        ),
-        _SegmentedSettingTile<VisualizerGlowStrength>(
-          enabled: settings.enabled,
-          icon: Icons.light_mode_rounded,
-          title: 'Glow strength',
-          subtitle: 'Controls neon bloom, beat bursts, and halo softness.',
-          selected: settings.glowStrength,
-          segments: const [
-            ButtonSegment(
-              value: VisualizerGlowStrength.off,
-              label: Text('Off'),
+              "For finer control over visualization. If you're unsure, use one of the performance profiles above.",
+          children: [
+            _SegmentedSettingTile<VisualizerStyle>(
+              enabled: settings.enabled,
+              title: 'Visualizer mode',
+              subtitle:
+                  'Choose a frequency spectrum or the original circular visualizer.',
+              selected: settings.style,
+              segments: [
+                for (final style in VisualizerStyle.values)
+                  ButtonSegment(value: style, label: Text(style.label)),
+              ],
+              onChanged: (style) => onChanged(settings.copyWith(style: style)),
             ),
-            ButtonSegment(
-              value: VisualizerGlowStrength.low,
-              label: Text('Low'),
-            ),
-            ButtonSegment(
-              value: VisualizerGlowStrength.medium,
-              label: Text('Medium'),
-            ),
-            ButtonSegment(
-              value: VisualizerGlowStrength.high,
-              label: Text('High'),
-            ),
+            if (spectrumSelected)
+              ..._spectrumControls(spectrum)
+            else
+              ..._neonControls(),
           ],
-          onChanged: (value) =>
-              onChanged(settings.copyWith(glowStrength: value)),
-        ),
-        _SegmentedSettingTile<VisualizerIntensity>(
-          enabled: settings.enabled,
-          icon: Icons.bolt_rounded,
-          title: 'Visualizer intensity',
-          subtitle: 'Adjust the energy of the simulated spectrum animation.',
-          selected: settings.intensity,
-          segments: const [
-            ButtonSegment(value: VisualizerIntensity.low, label: Text('Low')),
-            ButtonSegment(
-              value: VisualizerIntensity.medium,
-              label: Text('Medium'),
-            ),
-            ButtonSegment(value: VisualizerIntensity.high, label: Text('High')),
-          ],
-          onChanged: (value) => onChanged(settings.copyWith(intensity: value)),
         ),
       ],
     );
   }
-}
 
-class _QualityPresets extends StatelessWidget {
-  const _QualityPresets({required this.settings, required this.onChanged});
-  final VisualizerSettings settings;
-  final ValueChanged<VisualizerSettings> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.end,
-    spacing: 10,
-    runSpacing: 10,
-    children: [
-      for (final quality in VisualizerQuality.values)
-        OutlinedButton.icon(
-          onPressed: settings.enabled
-              ? () => onChanged(settings.applyQuality(quality))
+  List<Widget> _spectrumControls(SpectrumSettings spectrum) {
+    void update(SpectrumSettings value) =>
+        onChanged(settings.copyWith(spectrum: value));
+    return [
+      _SegmentedSettingTile<int>(
+        enabled: settings.enabled,
+        title: 'Visualizer FPS',
+        subtitle: 'Higher frame rates make motion smoother.',
+        selected: spectrum.fps,
+        segments: [
+          for (final fps in SpectrumSettings.frameRates)
+            ButtonSegment(value: fps, label: Text('$fps')),
+        ],
+        onChanged: (fps) => update(spectrum.copyWith(fps: fps)),
+      ),
+      _SegmentedSettingTile<int>(
+        enabled: settings.enabled,
+        title: 'Spectrum density',
+        subtitle: 'Number of frequency columns on screen.',
+        selected: spectrum.columns,
+        segments: [
+          for (final count in SpectrumSettings.columnCounts)
+            ButtonSegment(value: count, label: Text('$count')),
+        ],
+        onChanged: (count) => update(spectrum.copyWith(columns: count)),
+      ),
+      _SegmentedSettingTile<SpectrumPlacement>(
+        enabled: settings.enabled,
+        title: 'Placement',
+        subtitle: 'Display the same spectrum on both edges or only the bottom.',
+        selected: spectrum.placement,
+        segments: const [
+          ButtonSegment(
+            value: SpectrumPlacement.mirrored,
+            label: Text('Mirrored'),
+          ),
+          ButtonSegment(
+            value: SpectrumPlacement.bottomOnly,
+            label: Text('Bottom only'),
+          ),
+        ],
+        onChanged: (value) => update(spectrum.copyWith(placement: value)),
+      ),
+      _SegmentedSettingTile<SpectrumPalette>(
+        enabled: settings.enabled,
+        title: 'Color scheme',
+        subtitle: 'Colors apply independently of the app theme.',
+        selected: spectrum.palette,
+        segments: const [
+          ButtonSegment(
+            value: SpectrumPalette.equalizer,
+            label: Text('Equalizer'),
+          ),
+          ButtonSegment(value: SpectrumPalette.rainbow, label: Text('Rainbow')),
+          ButtonSegment(value: SpectrumPalette.cyan, label: Text('Cyan')),
+          ButtonSegment(value: SpectrumPalette.purple, label: Text('Purple')),
+        ],
+        onChanged: (value) => update(spectrum.copyWith(palette: value)),
+      ),
+      _HoverSurface(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: _OpacityControl(
+          sliderKey: const ValueKey('spectrum-height'),
+          title: 'Visualizer height',
+          description: 'Maximum bar height as a percentage of half the window.',
+          value: spectrum.height,
+          min: 0.1,
+          max: 0.7,
+          divisions: 12,
+          startLabel: 'Shorter',
+          endLabel: 'Taller',
+          onChanged: settings.enabled
+              ? (value) => update(spectrum.copyWith(height: value))
               : null,
-          icon: Icon(switch (quality) {
-            VisualizerQuality.low => Icons.eco_outlined,
-            VisualizerQuality.medium => Icons.balance_rounded,
-            VisualizerQuality.high => Icons.auto_awesome_rounded,
-          }, size: 18),
-          label: Text(switch (quality) {
-            VisualizerQuality.low => 'Lightweight',
-            VisualizerQuality.medium => 'Balanced',
-            VisualizerQuality.high => 'Immersive',
-          }),
         ),
-    ],
-  );
+      ),
+      _HoverSurface(
+        child: _OpacityControl(
+          sliderKey: const ValueKey('spectrum-spacing'),
+          title: 'Bar spacing',
+          description: 'Percentage of each column reserved for the gap.',
+          value: spectrum.spacing,
+          min: 0.08,
+          max: 0.55,
+          divisions: 47,
+          startLabel: 'Narrow gap',
+          endLabel: 'Wide gap',
+          onChanged: settings.enabled
+              ? (value) => update(spectrum.copyWith(spacing: value))
+              : null,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _neonControls() => [
+    _SegmentedSettingTile<int>(
+      enabled: settings.enabled,
+      title: 'Visualizer FPS',
+      subtitle: 'Higher frame rates make motion smoother.',
+      selected: settings.effectiveFps,
+      segments: const [
+        ButtonSegment(value: 30, label: Text('30')),
+        ButtonSegment(value: 60, label: Text('60')),
+      ],
+      onChanged: (value) => onChanged(settings.copyWith(fps: value)),
+    ),
+    _SegmentedSettingTile<int>(
+      enabled: settings.enabled,
+      title: 'Waveform detail',
+      subtitle: 'Number of bars drawn around Neon Ring.',
+      selected: settings.effectiveWaveformBars,
+      segments: const [
+        ButtonSegment(value: 64, label: Text('Low')),
+        ButtonSegment(value: 96, label: Text('Medium')),
+        ButtonSegment(value: 128, label: Text('High')),
+      ],
+      onChanged: (value) => onChanged(settings.copyWith(waveformBars: value)),
+    ),
+    _SegmentedSettingTile<int>(
+      enabled: settings.enabled,
+      title: 'Particle count',
+      subtitle: 'Add floating particles to Neon Ring.',
+      selected: settings.effectiveParticleCount,
+      segments: const [
+        ButtonSegment(value: 0, label: Text('Off')),
+        ButtonSegment(value: 40, label: Text('Low')),
+        ButtonSegment(value: 90, label: Text('Medium')),
+        ButtonSegment(value: 150, label: Text('High')),
+      ],
+      onChanged: (value) => onChanged(settings.copyWith(particleCount: value)),
+    ),
+    _SegmentedSettingTile<VisualizerGlowStrength>(
+      enabled: settings.enabled,
+      title: 'Glow strength',
+      subtitle: 'Brightness of the glow around Neon Ring.',
+      selected: settings.glowStrength,
+      segments: [
+        for (final glow in VisualizerGlowStrength.values)
+          ButtonSegment(value: glow, label: Text(glow.label)),
+      ],
+      onChanged: (value) => onChanged(settings.copyWith(glowStrength: value)),
+    ),
+    _SegmentedSettingTile<VisualizerIntensity>(
+      enabled: settings.enabled,
+      title: 'Visualizer intensity',
+      subtitle: 'How strongly Neon Ring responds to music.',
+      selected: settings.intensity,
+      segments: [
+        for (final intensity in VisualizerIntensity.values)
+          ButtonSegment(value: intensity, label: Text(intensity.label)),
+      ],
+      onChanged: (value) => onChanged(settings.copyWith(intensity: value)),
+    ),
+    _SwitchTile(
+      title: 'Background motion',
+      subtitle: 'Show the decorative accents behind Neon Ring.',
+      value: settings.backgroundMotion,
+      onChanged: settings.enabled
+          ? (value) => onChanged(settings.copyWith(backgroundMotion: value))
+          : null,
+    ),
+    _SwitchTile(
+      title: 'Logo pulse',
+      subtitle: 'Let the center cover or logo pulse with Neon Ring.',
+      value: settings.logoPulse,
+      onChanged: settings.enabled && settings.showArtwork
+          ? (value) => onChanged(settings.copyWith(logoPulse: value))
+          : null,
+    ),
+  ];
 }
 
 class _AppearanceSection extends StatelessWidget {
@@ -545,41 +669,6 @@ class _AppearanceSection extends StatelessWidget {
           onResetCustomBackground: onResetCustomBackground,
         ),
       ),
-      const SizedBox(height: 16),
-      _SettingsGroup(
-        title: 'Visualizer Screen Options',
-        subtitle: 'Choose what to show in Visualizer Mode',
-        children: [
-          _SwitchTile(
-            icon: Icons.motion_photos_on_rounded,
-            title: 'Background motion',
-            subtitle: 'Slow-moving accents in the fullscreen visualizer.',
-            value: settings.backgroundMotion,
-            onChanged: settings.enabled
-                ? (value) =>
-                      onChanged(settings.copyWith(backgroundMotion: value))
-                : null,
-          ),
-          _SwitchTile(
-            icon: Icons.album_outlined,
-            title: 'Center artwork',
-            subtitle:
-                'Show the cover or logo in the center. Turning this off leaves the center clear.',
-            value: settings.showArtwork,
-            onChanged: (value) =>
-                onChanged(settings.copyWith(showArtwork: value)),
-          ),
-          _SwitchTile(
-            icon: Icons.radio_button_checked_rounded,
-            title: 'Logo pulse',
-            subtitle: 'Let the center artwork move with the animation.',
-            value: settings.logoPulse,
-            onChanged: settings.enabled && settings.showArtwork
-                ? (value) => onChanged(settings.copyWith(logoPulse: value))
-                : null,
-          ),
-        ],
-      ),
     ],
   );
 }
@@ -632,6 +721,9 @@ class _OpacityControl extends StatelessWidget {
     required this.startLabel,
     required this.endLabel,
     required this.onChanged,
+    this.min = 0,
+    this.max = 1,
+    this.divisions = 100,
   });
   final Key sliderKey;
   final String title;
@@ -639,7 +731,9 @@ class _OpacityControl extends StatelessWidget {
   final double value;
   final String startLabel;
   final String endLabel;
-  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChanged;
+  final double min, max;
+  final int divisions;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -675,7 +769,9 @@ class _OpacityControl extends StatelessWidget {
         child: Slider(
           key: sliderKey,
           value: value,
-          divisions: 100,
+          min: min,
+          max: max,
+          divisions: divisions,
           label: '${(value * 100).round()}%',
           semanticFormatterCallback: (value) =>
               '${(value * 100).round()} percent',
@@ -1109,14 +1205,14 @@ class _FolderRow extends StatelessWidget {
 
 class _SwitchTile extends StatelessWidget {
   const _SwitchTile({
-    required this.icon,
+    this.icon,
     required this.title,
     required this.subtitle,
     required this.value,
     required this.onChanged,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String subtitle;
   final bool value;
@@ -1128,8 +1224,10 @@ class _SwitchTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Icon(icon, color: context.fumicColors.accent),
-          const SizedBox(width: 12),
+          if (icon != null) ...[
+            Icon(icon, color: context.fumicColors.accent),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1152,7 +1250,10 @@ class _SwitchTile extends StatelessWidget {
               ],
             ),
           ),
-          Switch(value: value, onChanged: onChanged),
+          Semantics(
+            label: title,
+            child: Switch(value: value, onChanged: onChanged),
+          ),
         ],
       ),
     );
@@ -1161,7 +1262,7 @@ class _SwitchTile extends StatelessWidget {
 
 class _SegmentedSettingTile<T extends Object> extends StatelessWidget {
   const _SegmentedSettingTile({
-    required this.icon,
+    this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
@@ -1171,7 +1272,7 @@ class _SegmentedSettingTile<T extends Object> extends StatelessWidget {
   });
 
   final bool enabled;
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String subtitle;
   final T selected;
@@ -1195,8 +1296,10 @@ class _SegmentedSettingTile<T extends Object> extends StatelessWidget {
           );
           final copy = Row(
             children: [
-              Icon(icon, color: context.fumicColors.accent),
-              const SizedBox(width: 12),
+              if (icon != null) ...[
+                Icon(icon, color: context.fumicColors.accent),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

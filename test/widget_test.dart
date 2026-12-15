@@ -28,10 +28,11 @@ import 'package:fumic/src/widgets/visualizer_view.dart';
 import 'package:fumic/src/widgets/wallpaper_image.dart';
 import 'package:fumic/features/visualizer/trap_visualizer_view.dart';
 import 'package:fumic/features/visualizer/trap_visualizer_painter.dart';
+import 'package:fumic/features/visualizer/spectrum_view.dart';
 
 void main() {
   testWidgets(
-    'effects off and Ctrl+B give wallpaper-only music without stopping playback',
+    'effects off and Ctrl+B keep only the wallpaper and track title',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -60,6 +61,16 @@ void main() {
         isFalse,
       );
       expect(find.byType(WallpaperImage), findsOneWidget);
+      final title = find.byKey(const ValueKey('immersive-track-title'));
+      expect(tester.widget<Text>(title).data, 'Take Me Down');
+      expect(tester.widget<Text>(title).style?.color, const Color(0xFFA4DCE9));
+      expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.w500);
+      expect(
+        tester.getCenter(title).dy,
+        greaterThan(tester.getCenter(find.byType(WallpaperImage)).dy),
+      );
+      expect(find.text('Music'), findsNothing);
+      expect(find.byType(VisualizerArtwork), findsNothing);
       expect(
         tester
             .widget<AnimatedOpacity>(
@@ -79,6 +90,10 @@ void main() {
         same(wallpaper),
       );
       expect(tester.binding.hasScheduledFrame, isFalse);
+      playback.setEmbeddedTitle('Embedded track title');
+      await tester.pump();
+      expect(tester.widget<Text>(title).data, 'Embedded track title');
+      expect(tester.widget<Text>(title).overflow, TextOverflow.ellipsis);
       await _sendCtrlKey(tester, LogicalKeyboardKey.keyB);
       await tester.pumpAndSettle();
       expect(
@@ -679,6 +694,23 @@ void main() {
       await tester.pump();
       expect(controller.playbackProgress.value, same(playback.snapshot));
       expect(find.text('1:12'), findsOneWidget);
+
+      await controller.updateVisualizerSettings(
+        controller.visualizerSettings.copyWith(suspendWhenUnfocused: false),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await playback.seekRelative(const Duration(seconds: 3));
+      await tester.pump();
+      expect(controller.playbackProgress.value, same(playback.snapshot));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      final hidden = controller.playbackProgress.value;
+      await playback.seekRelative(const Duration(seconds: 3));
+      await tester.pump();
+      expect(controller.playbackProgress.value, same(hidden));
+      expect(playback.snapshot.playing, isTrue);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -1182,6 +1214,65 @@ void main() {
 
     expect(playback.snapshot.position, const Duration(seconds: 93));
   });
+
+  testWidgets(
+    'switching modes disposes inactive painters and preserves playback and artwork',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final playback = _FakePlaybackService();
+      final preferences = MemoryAppSettingsRepository();
+      final controller = _testController(
+        playback: playback,
+        appSettingsRepository: preferences,
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(FumicApp(controller: controller));
+      await tester.pumpAndSettle();
+      await controller.activateSelected('');
+      controller.showFullPlayer();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final opens = playback.openQueueCount;
+      await playback.seekRelative(const Duration(seconds: 20));
+      await tester.pump();
+      for (final style in VisualizerStyle.values) {
+        await controller.updateVisualizerSettings(
+          controller.visualizerSettings.copyWith(style: style),
+        );
+        await tester.pump();
+        final neon = style == VisualizerStyle.neonRing;
+        expect(
+          find.byType(TrapVisualizerView),
+          neon ? findsOneWidget : findsNothing,
+        );
+        expect(find.byType(SpectrumView), neon ? findsNothing : findsOneWidget);
+        expect(playback.openQueueCount, opens);
+        expect(playback.snapshot.playing, isTrue);
+        expect(playback.snapshot.position, const Duration(seconds: 20));
+        expect((await preferences.loadVisualizerSettings()).style, style);
+      }
+      await controller.updateVisualizerSettings(
+        controller.visualizerSettings.copyWith(
+          enabled: false,
+          showArtwork: true,
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(SpectrumView), findsNothing);
+      expect(find.byType(VisualizerArtwork), findsOneWidget);
+      await controller.updateVisualizerSettings(
+        controller.visualizerSettings.copyWith(showArtwork: false),
+      );
+      await tester.pump();
+      expect(find.byType(VisualizerArtwork), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(playback.snapshot.playing, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('non-performance visualizer keeps keyboard playback controls', (
     tester,
@@ -2681,6 +2772,11 @@ class _FakePlaybackService extends PlaybackService {
 
   @override
   PlaybackSnapshot get snapshot => _snapshot;
+
+  void setEmbeddedTitle(String title) {
+    _snapshot = _snapshot.copyWith(embeddedTitle: title);
+    notifyListeners();
+  }
 
   @override
   Future<void> openQueue(

@@ -14,6 +14,68 @@ void main() {
     );
   });
 
+  test('current saved modes round-trip and retired modes migrate', () {
+    expect(const VisualizerSettings().style, VisualizerStyle.spectrum);
+    expect(
+      const VisualizerSettings().spectrum.profile,
+      SpectrumProfile.balanced,
+    );
+    for (final style in VisualizerStyle.values) {
+      final settings = VisualizerSettings(style: style);
+      expect(VisualizerSettings.fromJson(settings.toJson()).style, style);
+    }
+    for (final retired in ['elasticRing', 'minimalPulse']) {
+      for (final enabled in [true, false]) {
+        final migrated = VisualizerSettings.fromJson({
+          'style': retired,
+          'enabled': enabled,
+          'showArtwork': false,
+          'particleCount': 40,
+          'cardOpacity': 0.6,
+        });
+        expect(migrated.style, VisualizerStyle.spectrum);
+        expect(migrated.enabled, enabled);
+        expect(migrated.showArtwork, isFalse);
+        expect(migrated.particleCount, 40);
+        expect(migrated.cardOpacity, 0.6);
+      }
+    }
+    expect(VisualizerSettings.fromJson({}).style, VisualizerStyle.neonRing);
+    expect(
+      VisualizerSettings.fromJson({'style': 42}).style,
+      VisualizerStyle.neonRing,
+    );
+  });
+
+  test(
+    'profiles only change cadence and density, with Custom derived from the values',
+    () {
+      const appearance = SpectrumSettings(
+        placement: SpectrumPlacement.bottomOnly,
+        palette: SpectrumPalette.purple,
+        height: 0.55,
+        spacing: 0.35,
+      );
+      for (final profile in SpectrumProfile.values) {
+        final applied = appearance.applyProfile(profile);
+        final loaded = SpectrumSettings.fromJson(applied.toJson());
+        expect(loaded.profile, profile);
+        expect(loaded.fps, profile.fps);
+        expect(loaded.columns, profile.columns);
+        expect(loaded.analysisHz, profile.analysisHz);
+        expect(loaded.placement, appearance.placement);
+        expect(loaded.palette, appearance.palette);
+        expect(loaded.height, appearance.height);
+        expect(loaded.spacing, appearance.spacing);
+      }
+      expect(appearance.copyWith(columns: 64).profile, isNull);
+      expect(
+        SpectrumSettings.fromJson({'fps': -1, 'height': 'bad'}).profile,
+        SpectrumProfile.balanced,
+      );
+    },
+  );
+
   test(
     'full-player control visibility and delay persist with safe defaults',
     () {
@@ -54,6 +116,9 @@ void main() {
     const settings = VisualizerSettings();
 
     expect(settings.enabled, isTrue);
+    expect(settings.showArtwork, isFalse);
+    expect(VisualizerSettings.fromJson({}).showArtwork, isFalse);
+    expect(VisualizerSettings.fromJson({'showArtwork': true}).showArtwork, isTrue);
     expect(settings.effectiveFps, 30);
     expect(settings.effectiveWaveformBars, 128);
     expect(settings.effectiveParticleCount, 0);
@@ -63,7 +128,7 @@ void main() {
     expect(settings.customBackgroundPath, isNull);
   });
 
-  test('legacy persisted visualizer settings migrate to current defaults', () {
+  test('legacy saves keep explicit Off and unrelated preferences', () {
     final settings = VisualizerSettings.fromJson({
       'enabled': false,
       'backgroundIndex': 0,
@@ -72,11 +137,11 @@ void main() {
       'glowStrength': 'medium',
     });
 
-    expect(settings.enabled, isTrue);
-    expect(settings.backgroundIndex, 0);
-    expect(settings.effectiveWaveformBars, 128);
-    expect(settings.effectiveParticleCount, 0);
-    expect(settings.glowStrength, VisualizerGlowStrength.off);
+    expect(settings.enabled, isFalse);
+    expect(settings.backgroundIndex, 1);
+    expect(settings.effectiveWaveformBars, 96);
+    expect(settings.effectiveParticleCount, 90);
+    expect(settings.glowStrength, VisualizerGlowStrength.medium);
   });
 
   test(

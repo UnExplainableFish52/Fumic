@@ -36,6 +36,7 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
   late final FocusNode _searchFocusNode;
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<int> _playerActivity = ValueNotifier(0);
+  final ValueNotifier<bool> _visualizerActive = ValueNotifier(false);
   int _homeScrollToTopRequest = 0;
   int _playlistCreateShortcutRequest = 0;
   int _playlistRenameShortcutRequest = 0;
@@ -44,6 +45,7 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
   bool _fullscreen = true;
   bool? _lastStartFullscreenSetting;
   bool _foregroundActive = true;
+  AppLifecycleState? _lifecycle;
 
   String get _query => _searchController.text;
 
@@ -60,10 +62,9 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? FumicController.production();
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    _foregroundActive =
-        lifecycle == null || lifecycle == AppLifecycleState.resumed;
-    _controller.setForegroundActive(_foregroundActive);
+    _lifecycle = WidgetsBinding.instance.lifecycleState;
+    _syncForeground();
+    _syncVisualizerActivity();
     _searchFocusNode = FocusNode(
       debugLabel: 'Fumic search',
       onKeyEvent: _handleSearchKeyEvent,
@@ -92,6 +93,7 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
     _searchFocusNode.dispose();
     _searchController.dispose();
     _playerActivity.dispose();
+    _visualizerActive.dispose();
     super.dispose();
   }
 
@@ -156,6 +158,9 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
                             bottom: false,
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
+                              // Leaving the player disposes the outgoing decoder and ticker.
+                              layoutBuilder: (current, _) =>
+                                  current ?? const SizedBox.shrink(),
                               child: _controller.fullPlayer
                                   ? VisualizerView(
                                       key: const ValueKey('visualizer'),
@@ -169,6 +174,7 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
                                       settings: _controller.visualizerSettings,
                                       onBackToLibrary: _closeVisualizer,
                                       activity: _playerActivity,
+                                      visualizerActive: _visualizerActive,
                                       onPlayPause: _togglePlay,
                                       onNext: () =>
                                           _controller.playNext(_query),
@@ -572,14 +578,31 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final active = state == AppLifecycleState.resumed;
-    if (_foregroundActive != active) {
-      setState(() => _foregroundActive = active);
-      _controller.setForegroundActive(active);
-    }
+    _lifecycle = state;
+    if (_syncForeground()) setState(() {});
     if (state == AppLifecycleState.resumed) {
       _returnFocus();
     }
+  }
+
+  bool _syncForeground() {
+    final active =
+        _lifecycle == null ||
+        _lifecycle == AppLifecycleState.resumed ||
+        (_lifecycle == AppLifecycleState.inactive &&
+            !_controller.visualizerSettings.suspendWhenUnfocused);
+    if (active == _foregroundActive) return false;
+    _foregroundActive = active;
+    _syncVisualizerActivity();
+    _controller.setForegroundActive(active);
+    return true;
+  }
+
+  void _syncVisualizerActivity() {
+    _visualizerActive.value =
+        _foregroundActive &&
+        _controller.fullPlayer &&
+        _controller.visualizerSettings.enabled;
   }
 
   void _selectPage(FumicPage page) {
@@ -766,6 +789,8 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
 
   void _onControllerChanged() {
     if (mounted) {
+      _syncForeground();
+      _syncVisualizerActivity();
       final desiredFullscreen = _controller.visualizerSettings.startFullscreen;
       if (_controller.settingsLoaded && _lastStartFullscreenSetting == null) {
         _lastStartFullscreenSetting = desiredFullscreen;

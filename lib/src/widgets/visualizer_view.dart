@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path/path.dart' as p;
 
+import '../../features/visualizer/spectrum_view.dart';
 import '../../features/visualizer/trap_visualizer_view.dart';
 import '../models/media_item.dart';
 import '../models/media_kind.dart';
@@ -23,6 +25,7 @@ class VisualizerView extends StatelessWidget {
     required this.settings,
     required this.onBackToLibrary,
     this.activity,
+    this.visualizerActive,
     required this.onPlayPause,
     required this.onNext,
     required this.onPrevious,
@@ -40,6 +43,7 @@ class VisualizerView extends StatelessWidget {
   final VisualizerSettings settings;
   final VoidCallback onBackToLibrary;
   final Listenable? activity;
+  final ValueNotifier<bool>? visualizerActive;
   final VoidCallback onPlayPause;
   final VoidCallback onNext;
   final VoidCallback onPrevious;
@@ -54,6 +58,57 @@ class VisualizerView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 808;
+        final audio = item.kind == MediaKind.audio;
+        final spectrum =
+            audio &&
+            settings.enabled &&
+            settings.style == VisualizerStyle.spectrum;
+        final neon =
+            audio &&
+            settings.enabled &&
+            settings.style == VisualizerStyle.neonRing;
+        final staticArtwork = audio && !neon && settings.showArtwork;
+        final showAudioTitle = audio && playback.currentItem?.path == item.path;
+        final artDiameter = staticArtwork
+            ? math.min(
+                224.0,
+                math.min(
+                  constraints.maxWidth * 0.35,
+                  constraints.maxHeight * 0.28,
+                ),
+              )
+            : 0.0;
+        final height = constraints.maxHeight;
+        final center = height / 2;
+        final neonBottom = compact ? 250.0 : 208.0;
+        final fontSize = compact ? 18.0 : 22.0;
+        final titleHeight = math.min(
+          height * 0.18,
+          MediaQuery.textScalerOf(context).scale(fontSize) * 1.35 + 4,
+        );
+        final titleTop = math
+            .max(
+              center + math.min(24.0, height * 0.06) - titleHeight / 2,
+              // The pulsing Neon disc is at most 260 logical pixels wide.
+              neon && settings.showArtwork
+                  ? (height + 32 - neonBottom) / 2 + 150
+                  : 0.0,
+            )
+            .clamp(0.0, height - titleHeight)
+            .toDouble();
+        final artBottom = showAudioTitle
+            ? titleTop - 12
+            : center + artDiameter / 2;
+        final artTop = math.max(0.0, artBottom - artDiameter);
+        final centerHeight =
+            2.0 *
+            math.max(
+              math.min(32.0, center),
+              math.max(
+                showAudioTitle ? titleTop + titleHeight - center : 0.0,
+                staticArtwork ? center - artTop : 0.0,
+              ),
+            );
         return FullPlayerSurface(
           settings: settings,
           activity: activity,
@@ -62,15 +117,18 @@ class VisualizerView extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(
-                    alpha: item.kind == MediaKind.video ? 0.08 : 0.12,
-                  ),
-                  Colors.black.withValues(
-                    alpha: item.kind == MediaKind.video ? 0.18 : 0.35,
-                  ),
-                  Colors.black.withValues(alpha: 0.72),
-                ],
+                stops: audio ? const [0, 0.64, 1] : null,
+                colors: audio
+                    ? const [
+                        Colors.transparent,
+                        Colors.transparent,
+                        Color(0x80000000),
+                      ]
+                    : const [
+                        Color(0x14000000),
+                        Color(0x2E000000),
+                        Color(0xB8000000),
+                      ],
               ),
             ),
           ),
@@ -85,15 +143,61 @@ class VisualizerView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (item.kind == MediaKind.audio && settings.enabled)
+              if (spectrum)
+                Positioned.fill(
+                  child: SpectrumView(
+                    path: item.path,
+                    playback: playbackProgress,
+                    settings: settings.spectrum,
+                    centerHeight: centerHeight,
+                    active: visualizerActive,
+                  ),
+                ),
+              if (staticArtwork && artDiameter > 0)
+                Positioned(
+                  left: (constraints.maxWidth - artDiameter) / 2,
+                  top: artTop,
+                  child: VisualizerArtwork(item: item, diameter: artDiameter),
+                ),
+              if (neon)
                 Positioned.fill(
                   top: 32,
-                  bottom: compact ? 250 : 208,
+                  bottom: neonBottom,
                   child: Center(
                     child: TrapVisualizerView(
                       item: item,
                       playback: playback,
+                      playbackProgress: playbackProgress,
                       settings: settings,
+                      active: visualizerActive,
+                    ),
+                  ),
+                ),
+              if (showAudioTitle)
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  top: titleTop,
+                  height: titleHeight,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Text(
+                        playback.embeddedTitle ??
+                            p.basenameWithoutExtension(item.path),
+                        key: const ValueKey('immersive-track-title'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: context.fumicColors.immersiveTitle,
+                          fontSize: fontSize,
+                          fontWeight: FontWeight.w500,
+                          shadows: const [
+                            Shadow(color: Colors.black87, offset: Offset(0, 1)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -153,6 +257,7 @@ class _Background extends StatelessWidget {
     }
 
     final palette = context.fumicColors;
+    final dimming = settings.effectiveBackgroundOpacity;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -173,11 +278,14 @@ class _Background extends StatelessWidget {
         Positioned.fill(
           child: ColoredBox(
             color: palette.background.withValues(
-              alpha: settings.effectiveBackgroundOpacity,
+              // Keep wallpaper highlights visible while retaining both slider endpoints.
+              alpha: settings.showBackgroundImage ? dimming * dimming : dimming,
             ),
           ),
         ),
-        if (settings.enabled && settings.backgroundMotion)
+        if (settings.enabled &&
+            settings.backgroundMotion &&
+            settings.style == VisualizerStyle.neonRing)
           CustomPaint(painter: _VisualizerBackgroundPainter(palette)),
       ],
     );
@@ -246,9 +354,8 @@ class _FullPlayerControls extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 840),
-              child: Text(
+            if (item.kind == MediaKind.video) ...[
+              Text(
                 item.title.replaceAll('_', ' '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -256,21 +363,10 @@ class _FullPlayerControls extends StatelessWidget {
                 style: TextStyle(
                   fontSize: compact ? 18 : 20,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: -0.3,
                 ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.artist.isEmpty
-                  ? (item.kind == MediaKind.audio ? 'Audio' : 'Video')
-                  : item.artist,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: context.fumicColors.muted, fontSize: 13),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
+            ],
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: Row(
