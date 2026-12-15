@@ -13,6 +13,7 @@ import '../widgets/add_to_playlist_dialog.dart';
 import '../widgets/app_frame.dart';
 import '../widgets/visualizer_view.dart';
 import '../widgets/wallpaper_image.dart';
+import 'fumic_brand.dart';
 import 'fumic_controller.dart';
 import 'fumic_shortcuts.dart';
 
@@ -97,9 +98,11 @@ class _FumicAppState extends State<FumicApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Fumic - Magical Media Player',
+      title: fumicName,
       debugShowCheckedModeBanner: false,
+      themeAnimationDuration: Duration.zero,
       theme: FumicTheme.dark(
+        choice: _controller.visualizerSettings.appTheme,
         cardOpacity: _controller.visualizerSettings.effectiveCardOpacity,
       ),
       home: TickerMode(
@@ -918,22 +921,18 @@ class _Atmosphere extends StatelessWidget {
         if (settings.showBackgroundImage)
           WallpaperImage(settings: settings)
         else
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF111622),
-                  Color(0xFF142532),
-                  Color(0xFF0E141D),
-                ],
+                colors: context.fumicColors.libraryBackdrop,
               ),
             ),
           ),
         ColoredBox(
           key: const ValueKey('background-dimming-overlay'),
-          color: FumicTheme.background.withValues(
+          color: context.fumicColors.background.withValues(
             alpha: settings.effectiveBackgroundOpacity,
           ),
         ),

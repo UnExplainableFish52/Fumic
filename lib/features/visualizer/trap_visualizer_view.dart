@@ -68,6 +68,10 @@ class _TrapVisualizerViewState extends State<TrapVisualizerView>
   @override
   Widget build(BuildContext context) {
     if (!widget.settings.enabled) return const SizedBox.shrink();
+    final palette = context.fumicColors;
+    final colors = widget.item.colors.length >= 2
+        ? widget.item.colors
+        : palette.fallbackArtworkColors;
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth.isFinite
@@ -90,7 +94,8 @@ class _TrapVisualizerViewState extends State<TrapVisualizerView>
                   size: Size.square(side),
                   painter: TrapVisualizerPainter(
                     controller: _controller,
-                    colors: _safeColors(widget.item.colors),
+                    colors: colors,
+                    palette: palette,
                   ),
                 ),
                 if (widget.settings.showArtwork)
@@ -114,13 +119,6 @@ class _TrapVisualizerViewState extends State<TrapVisualizerView>
         );
       },
     );
-  }
-
-  List<Color> _safeColors(List<Color> source) {
-    if (source.length >= 2) {
-      return source;
-    }
-    return const [FumicTheme.accent, FumicTheme.brand, Color(0xFF111827)];
   }
 }
 
@@ -159,15 +157,16 @@ class _CenterDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.fumicColors;
     final colors = item.colors.length >= 2
         ? item.colors
-        : const [FumicTheme.accent, FumicTheme.brand, Color(0xFF111827)];
+        : palette.fallbackArtworkColors;
     return Container(
       width: diameter,
       height: diameter,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF0D121B),
+        color: palette.artworkBackdrop,
         border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
         boxShadow: [
           BoxShadow(
@@ -175,7 +174,7 @@ class _CenterDisc extends StatelessWidget {
             blurRadius: 48,
           ),
           BoxShadow(
-            color: FumicTheme.accent.withValues(alpha: 0.20),
+            color: palette.accent.withValues(alpha: 0.20),
             blurRadius: 24,
           ),
         ],
@@ -224,6 +223,7 @@ class _LogoFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.fumicColors;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
@@ -231,8 +231,8 @@ class _LogoFallback extends StatelessWidget {
           radius: 1.05,
           colors: [
             Color.lerp(colors.first, Colors.white, 0.08)!,
-            colors.length > 1 ? colors[1] : FumicTheme.brand,
-            const Color(0xFF0D121B),
+            colors.length > 1 ? colors[1] : palette.brand,
+            palette.artworkBackdrop,
           ],
         ),
       ),

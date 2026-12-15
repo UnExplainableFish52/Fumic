@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/fumic_brand.dart';
 import '../models/fumic_page.dart';
 import '../models/media_kind.dart';
 import '../theme/fumic_theme.dart';
@@ -153,7 +154,7 @@ class _Brand extends StatelessWidget {
     return SelectionContainer.disabled(
       child: Semantics(
         image: true,
-        label: 'Fumic',
+        label: fumicName,
         excludeSemantics: true,
         child: SizedBox(
           width: 156,
@@ -175,7 +176,7 @@ class _Brand extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Fumic',
+                    fumicName,
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
@@ -216,11 +217,11 @@ class _SearchField extends StatelessWidget {
                 onPressed: controller.clear,
               ),
         filled: true,
-        fillColor: FumicTheme.inset,
+        fillColor: context.fumicColors.inset,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: _border(Colors.white.withValues(alpha: 0.10)),
-        enabledBorder: _border(Colors.white.withValues(alpha: 0.10)),
-        focusedBorder: _border(FumicTheme.accent, width: 2),
+        border: _border(context.fumicColors.fieldBorder),
+        enabledBorder: _border(context.fumicColors.fieldBorder),
+        focusedBorder: _border(context.fumicColors.focus, width: 2),
       ),
     );
   }
@@ -253,36 +254,36 @@ class _NavButton extends StatelessWidget {
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (selected) {
-              return FumicTheme.accent.withValues(alpha: 0.10);
+              return context.fumicColors.selectedNav;
             }
             if (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.focused)) {
-              return Colors.white.withValues(alpha: 0.045);
+              return context.fumicColors.navHover;
             }
-            return const Color(0x80101828);
+            return context.fumicColors.navButton;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (selected) {
-              return FumicTheme.accent;
+              return context.fumicColors.accent;
             }
             if (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.focused)) {
-              return const Color(0xFFE5F8F6);
+              return context.fumicColors.navHoverText;
             }
-            return const Color(0xFFC7CED8);
+            return context.fumicColors.navIdleText;
           }),
           overlayColor: WidgetStateProperty.all(
-            FumicTheme.accent.withValues(alpha: 0.06),
+            context.fumicColors.accent.withValues(alpha: 0.06),
           ),
           padding: WidgetStateProperty.all(
             const EdgeInsets.symmetric(horizontal: 16),
           ),
           shape: WidgetStateProperty.resolveWith((states) {
             final borderColor = selected
-                ? FumicTheme.accent.withValues(alpha: 0.22)
+                ? context.fumicColors.accent.withValues(alpha: 0.22)
                 : states.contains(WidgetState.hovered) ||
                       states.contains(WidgetState.focused)
-                ? FumicTheme.accent.withValues(alpha: 0.24)
+                ? context.fumicColors.accent.withValues(alpha: 0.24)
                 : Colors.transparent;
             return RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -317,9 +318,9 @@ class SegmentedMediaTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: FumicTheme.inset,
+        color: context.fumicColors.inset,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: FumicTheme.edge),
+        border: Border.all(color: context.fumicColors.edge),
       ),
       child: Row(
         children: [
@@ -360,12 +361,14 @@ class _SegmentButton extends StatelessWidget {
         style: TextButton.styleFrom(
           foregroundColor: selected ? Colors.white : Colors.white70,
           backgroundColor: selected
-              ? FumicTheme.accent.withValues(alpha: 0.12)
+              ? context.fumicColors.selectedChip
               : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(9),
             side: selected
-                ? BorderSide(color: FumicTheme.accent.withValues(alpha: 0.3))
+                ? BorderSide(
+                    color: context.fumicColors.accent.withValues(alpha: 0.3),
+                  )
                 : BorderSide.none,
           ),
         ),

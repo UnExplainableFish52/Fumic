@@ -6,11 +6,15 @@ import '../../src/theme/fumic_theme.dart';
 import 'visualizer_controller.dart';
 
 class TrapVisualizerPainter extends CustomPainter {
-  TrapVisualizerPainter({required this.controller, required this.colors})
-    : super(repaint: controller);
+  TrapVisualizerPainter({
+    required this.controller,
+    required this.colors,
+    required this.palette,
+  }) : super(repaint: controller);
 
   final TrapVisualizerController controller;
   final List<Color> colors;
+  final FumicPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -21,7 +25,7 @@ class TrapVisualizerPainter extends CustomPainter {
     final artRadius = minSide * 0.185;
     final ringRadius = artRadius + minSide * 0.092;
     final phase = frame.timeSeconds;
-    final accent = colors.length > 1 ? colors[1] : FumicTheme.accent;
+    final accent = _accent;
     final glow = settings.glowStrength.amount;
 
     _paintBackdropBloom(canvas, size, center, accent);
@@ -40,6 +44,8 @@ class TrapVisualizerPainter extends CustomPainter {
     _paintAccentArcs(canvas, center, artRadius, ringRadius, phase);
     _paintCenterHalo(canvas, center, artRadius, accent, glow);
   }
+
+  Color get _accent => colors.length > 1 ? colors[1] : palette.accent;
 
   void _paintBackdropBloom(
     Canvas canvas,
@@ -214,9 +220,7 @@ class TrapVisualizerPainter extends CustomPainter {
 
     final fill = Paint()
       ..style = PaintingStyle.fill
-      ..color = FumicTheme.accent.withValues(
-        alpha: 0.035 + frame.energy * 0.035,
-      );
+      ..color = palette.accent.withValues(alpha: 0.035 + frame.energy * 0.035);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
@@ -259,7 +263,7 @@ class TrapVisualizerPainter extends CustomPainter {
       final end = center + direction * (ringRadius + 14 + length);
       final color = Color.lerp(
         _neonColor(t),
-        colors.length > 2 ? colors[2] : FumicTheme.brand,
+        colors.length > 2 ? colors[2] : palette.brand,
         0.20 + frame.mids * 0.18,
       )!;
       paint
@@ -348,7 +352,7 @@ class TrapVisualizerPainter extends CustomPainter {
     canvas.drawCircle(center, artRadius + 20, paint);
     paint
       ..strokeWidth = 1.4
-      ..color = FumicTheme.muted.withValues(alpha: 0.20);
+      ..color = palette.muted.withValues(alpha: 0.20);
     canvas.drawCircle(center, ringRadius + 26, paint);
   }
 
@@ -377,6 +381,8 @@ class TrapVisualizerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant TrapVisualizerPainter oldDelegate) {
-    return oldDelegate.controller != controller || oldDelegate.colors != colors;
+    return oldDelegate.controller != controller ||
+        oldDelegate.colors != colors ||
+        oldDelegate.palette != palette;
   }
 }

@@ -152,6 +152,7 @@ class _Background extends StatelessWidget {
       );
     }
 
+    final palette = context.fumicColors;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -163,19 +164,21 @@ class _Background extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: item.colors,
+                colors: palette.isOriginal
+                    ? item.colors
+                    : palette.libraryBackdrop,
               ),
             ),
           ),
         Positioned.fill(
           child: ColoredBox(
-            color: FumicTheme.background.withValues(
+            color: palette.background.withValues(
               alpha: settings.effectiveBackgroundOpacity,
             ),
           ),
         ),
         if (settings.enabled && settings.backgroundMotion)
-          CustomPaint(painter: _VisualizerBackgroundPainter(item.colors)),
+          CustomPaint(painter: _VisualizerBackgroundPainter(palette)),
       ],
     );
   }
@@ -265,7 +268,7 @@ class _FullPlayerControls extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: FumicTheme.muted, fontSize: 13),
+              style: TextStyle(color: context.fumicColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 14),
             ConstrainedBox(
@@ -277,9 +280,9 @@ class _FullPlayerControls extends StatelessWidget {
                     child: Text(
                       formatDuration(playback.position),
                       maxLines: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: FumicTheme.muted,
+                        color: context.fumicColors.timestamp,
                       ),
                     ),
                   ),
@@ -301,9 +304,9 @@ class _FullPlayerControls extends StatelessWidget {
                           : item.durationLabel,
                       maxLines: 1,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: FumicTheme.muted,
+                        color: context.fumicColors.timestamp,
                       ),
                     ),
                   ),
@@ -334,9 +337,9 @@ class _FullPlayerControls extends StatelessWidget {
 }
 
 class _VisualizerBackgroundPainter extends CustomPainter {
-  const _VisualizerBackgroundPainter(this.colors);
+  const _VisualizerBackgroundPainter(this.palette);
 
-  final List<Color> colors;
+  final FumicPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -358,8 +361,8 @@ class _VisualizerBackgroundPainter extends CustomPainter {
       final x = (i * 73 % size.width).toDouble();
       final y = (i * 41 % size.height).toDouble();
       dotPaint.color = Color.lerp(
-        const Color(0xFFFFD765),
-        FumicTheme.accent,
+        palette.visualizerDetail,
+        palette.accent,
         (i % 7) / 7,
       )!.withValues(alpha: 0.18 + (i % 5) * 0.04);
       canvas.drawCircle(Offset(x, y), 3 + (i % 6).toDouble(), dotPaint);
@@ -368,6 +371,6 @@ class _VisualizerBackgroundPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _VisualizerBackgroundPainter oldDelegate) {
-    return oldDelegate.colors != colors;
+    return oldDelegate.palette != palette;
   }
 }

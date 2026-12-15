@@ -1,9 +1,9 @@
-; Inno Setup script for Fumic - Magical Media Player 2.6.4.
+; Inno Setup script for Fumic 2.6.4.
 ; Build the Flutter release before compiling this installer:
 ; flutter build windows --release --build-name=2.6.4 --build-number=0
 
 #define MyAppName "Fumic"
-#define MyAppFullName "Fumic - Magical Media Player"
+#define MyAppFullName "Fumic"
 #define MyAppVersion "2.6.4"
 #define MyAppPublisher "Saksham Sharma"
 #define MyAppExeName "fumic.exe"

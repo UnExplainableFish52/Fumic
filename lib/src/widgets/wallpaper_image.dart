@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../models/visualizer_settings.dart';
+import '../theme/fumic_theme.dart';
 
 /// A stable decode size avoids retaining a separate full-resolution image for
 /// every window size or screen that displays the same wallpaper.
@@ -88,7 +89,8 @@ class _WallpaperImageState extends State<WallpaperImage> {
   @override
   Widget build(BuildContext context) {
     final placeholder =
-        widget.errorPlaceholder ?? const ColoredBox(color: Color(0xFF111622));
+        widget.errorPlaceholder ??
+        ColoredBox(color: context.fumicColors.wallpaperFallback);
     final preset = Image(
       image: _preset,
       fit: BoxFit.cover,

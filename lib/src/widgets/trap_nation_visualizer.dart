@@ -164,6 +164,7 @@ class _TrapNationVisualizerState extends State<TrapNationVisualizer>
                   size: const Size.square(620),
                   painter: VisualizerPainter(
                     colors: widget.item.colors,
+                    palette: context.fumicColors,
                     signal: _displaySignal,
                     phase: _animation.value,
                     active: _active,
@@ -240,6 +241,7 @@ class _TrapNationVisualizerState extends State<TrapNationVisualizer>
 class VisualizerPainter extends CustomPainter {
   VisualizerPainter({
     required this.colors,
+    required this.palette,
     required this.signal,
     required this.phase,
     required this.active,
@@ -249,6 +251,7 @@ class VisualizerPainter extends CustomPainter {
   });
 
   final List<Color> colors;
+  final FumicPalette palette;
   final VisualizerAudioSignal signal;
   final double phase;
   final bool active;
@@ -261,7 +264,7 @@ class VisualizerPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final minSide = math.min(size.width, size.height);
     final baseRadius = minSide * 0.205;
-    final accent = colors.length > 1 ? colors[1] : FumicTheme.accent;
+    final accent = colors.length > 1 ? colors[1] : palette.accent;
     final phaseRadians = phase * math.pi * 2;
 
     if (stylistic) {
@@ -442,7 +445,7 @@ class VisualizerPainter extends CustomPainter {
         ..strokeWidth = 5
         ..strokeCap = StrokeCap.square
         ..color = Color.lerp(
-          FumicTheme.accent,
+          palette.accent,
           accent,
           t,
         )!.withValues(alpha: active ? 0.72 : 0.24);
@@ -463,6 +466,7 @@ class VisualizerPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant VisualizerPainter oldDelegate) {
     return oldDelegate.colors != colors ||
+        oldDelegate.palette != palette ||
         oldDelegate.signal != signal ||
         oldDelegate.phase != phase ||
         oldDelegate.active != active ||
@@ -527,7 +531,7 @@ class _ArtworkDisc extends StatelessWidget {
       height: 232,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF101822),
+        color: context.fumicColors.legacyArtworkBackdrop,
         border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
         boxShadow: [
           BoxShadow(
@@ -535,7 +539,7 @@ class _ArtworkDisc extends StatelessWidget {
             blurRadius: 54,
           ),
           BoxShadow(
-            color: FumicTheme.accent.withValues(alpha: 0.12),
+            color: context.fumicColors.accent.withValues(alpha: 0.12),
             blurRadius: 28,
           ),
         ],

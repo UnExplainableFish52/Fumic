@@ -15,7 +15,7 @@ class VisualizerBackground {
   static const presets = [
     VisualizerBackground(
       id: 'fumic',
-      name: 'Fumic — Feel the Music',
+      name: 'Fumic',
       asset: 'icons/viz_bg1.jpg',
     ),
     VisualizerBackground(

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../app/fumic_brand.dart';
 import '../app/fumic_shortcuts.dart';
 import '../theme/fumic_theme.dart';
 import 'shared.dart';
@@ -55,13 +56,13 @@ class _InfoHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 34),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF202B3D), Color(0xFF141B28), Color(0xFF102A2E)],
+          colors: context.fumicColors.infoBackdrop,
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        border: Border.all(color: context.fumicColors.fieldBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.24),
@@ -78,9 +79,9 @@ class _InfoHero extends StatelessWidget {
             height: compact ? 96 : 132,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF101722),
+              color: context.fumicColors.infoHeroBadge,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: FumicTheme.accent),
+              border: Border.all(color: context.fumicColors.accent),
             ),
             child: const Image(
               image: AssetImage('icons/fumic_logo_trans.png'),
@@ -88,23 +89,23 @@ class _InfoHero extends StatelessWidget {
               filterQuality: FilterQuality.high,
             ),
           );
-          final copy = const Column(
+          final copy = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Fumic',
+              const Text(
+                fumicName,
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w600),
               ),
-              SizedBox(height: 8),
-              Text(
-                'Fumic - Magical Media Player',
+              const SizedBox(height: 8),
+              const Text(
+                fumicTagline,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
               ),
-              SizedBox(height: 14),
+              const SizedBox(height: 14),
               Text(
                 'A keyboard-first, offline-focused desktop media player built for people who want speed, control, and clean software.',
                 style: TextStyle(
-                  color: Color(0xFFD2D8E3),
+                  color: context.fumicColors.infoHeroText,
                   fontSize: 16,
                   height: 1.45,
                 ),
@@ -217,12 +218,15 @@ class _ShortcutReferenceState extends State<_ShortcutReference> {
                             icon: const Icon(Icons.close_rounded),
                           ),
                     filled: true,
-                    fillColor: const Color(0xFF111821),
-                    border: _fieldBorder(Colors.white.withValues(alpha: 0.10)),
+                    fillColor: context.fumicColors.infoField,
+                    border: _fieldBorder(context.fumicColors.fieldBorder),
                     enabledBorder: _fieldBorder(
-                      Colors.white.withValues(alpha: 0.10),
+                      context.fumicColors.fieldBorder,
                     ),
-                    focusedBorder: _fieldBorder(FumicTheme.accent, width: 2),
+                    focusedBorder: _fieldBorder(
+                      context.fumicColors.focus,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -310,15 +314,15 @@ class _EmptyShortcuts extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF182431),
+        color: context.fumicColors.infoSurface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.search_off_rounded, color: FumicTheme.accent),
-          SizedBox(width: 12),
-          Text(
+          Icon(Icons.search_off_rounded, color: context.fumicColors.accent),
+          const SizedBox(width: 12),
+          const Text(
             'No matching shortcuts.',
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
@@ -426,15 +430,15 @@ class _InfoCard extends StatelessWidget {
     return _Surface(
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFFFFC247), size: 26),
+          Icon(icon, color: context.fumicColors.infoIcon, size: 26),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFFC7CDD7),
+              style: TextStyle(
+                color: context.fumicColors.infoText,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -461,12 +465,12 @@ class _FaqCard extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          iconColor: FumicTheme.accent,
-          collapsedIconColor: const Color(0xFFB8C0CF),
+          iconColor: context.fumicColors.accent,
+          collapsedIconColor: context.fumicColors.subtleIcon,
           title: Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFF8FEDE6),
+            style: TextStyle(
+              color: context.fumicColors.faqTitle,
               fontSize: 21,
               fontWeight: FontWeight.w800,
               height: 1.15,
@@ -511,8 +515,8 @@ class _LinkedBodyText extends StatelessWidget {
           else
             Text(
               line,
-              style: const TextStyle(
-                color: Color(0xFFC7CDD7),
+              style: TextStyle(
+                color: context.fumicColors.infoText,
                 fontSize: 15,
                 height: 1.48,
                 fontWeight: FontWeight.w500,
@@ -540,13 +544,13 @@ class _InfoLink extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Text(
             label,
-            style: const TextStyle(
-              color: FumicTheme.accent,
+            style: TextStyle(
+              color: context.fumicColors.accent,
               fontSize: 15,
               height: 1.48,
               fontWeight: FontWeight.w800,
               decoration: TextDecoration.underline,
-              decorationColor: FumicTheme.accent,
+              decorationColor: context.fumicColors.accent,
             ),
           ),
         ),
@@ -587,17 +591,17 @@ class _ShortcutCard extends StatelessWidget {
             width: 132,
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF15213A),
+              color: context.fumicColors.shortcutKeySurface,
               borderRadius: BorderRadius.circular(7),
-              border: Border.all(color: const Color(0xFF506AB0)),
+              border: Border.all(color: context.fumicColors.shortcutKeyEdge),
             ),
             alignment: Alignment.center,
             child: Text(
               keys,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF9CB2FF),
+              style: TextStyle(
+                color: context.fumicColors.shortcutKey,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -608,8 +612,8 @@ class _ShortcutCard extends StatelessWidget {
               action,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFFC7CDD7),
+              style: TextStyle(
+                color: context.fumicColors.infoText,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
@@ -646,7 +650,7 @@ class _ProjectPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: FumicTheme.accent),
+          Icon(icon, size: 18, color: context.fumicColors.accent),
           const SizedBox(width: 8),
           Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],

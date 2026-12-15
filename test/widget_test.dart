@@ -300,7 +300,10 @@ void main() {
               as BoxDecoration;
       final first = decorationFor('Take Me Down');
       expect(first.color!.a, greaterThanOrEqualTo(0.85));
-      expect((first.border! as Border).top.color, FumicTheme.brand);
+      expect(
+        (first.border! as Border).top.color,
+        FumicTheme.materialDark.brand,
+      );
       expect((first.border! as Border).top.width, 2);
       expect(
         find.descendant(
@@ -315,11 +318,11 @@ void main() {
       expect(controller.selectedItem('Music')?.title, 'Skyfall');
       expect(
         (decorationFor('Take Me Down').border! as Border).top.color,
-        isNot(FumicTheme.brand),
+        isNot(FumicTheme.materialDark.brand),
       );
       expect(
         (decorationFor('Skyfall').border! as Border).top.color,
-        FumicTheme.brand,
+        FumicTheme.materialDark.brand,
       );
       expect(decorationFor('Skyfall').color!.a, greaterThanOrEqualTo(0.85));
       expect(decorationFor('Take Me Down').color!.a, 0);
@@ -328,7 +331,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         (decorationFor('Take Me Down').border! as Border).top.color,
-        FumicTheme.brand,
+        FumicTheme.materialDark.brand,
       );
       expect(tester.takeException(), isNull);
     },
@@ -408,7 +411,10 @@ void main() {
           expect(after.style!.backgroundColor!.resolve({}), isNot(oldFill));
           expect(after.style!.side!.resolve({})!.color, isNot(oldBorder.color));
           final selected = after.isSelected! ? after : before;
-          expect(selected.style!.side!.resolve({})!.color, FumicTheme.accent);
+          expect(
+            selected.style!.side!.resolve({})!.color,
+            FumicTheme.materialDark.accent,
+          );
           expect(selected.style!.side!.resolve({})!.width, greaterThan(1));
         }
       }
@@ -688,7 +694,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.title, 'Fumic - Magical Media Player');
+    expect(app.title, 'Fumic');
     expect(find.bySemanticsLabel('Fumic'), findsOneWidget);
     expect(find.text('Audio library'), findsOneWidget);
     expect(find.text('Search media (Ctrl + K)'), findsOneWidget);
@@ -703,10 +709,49 @@ void main() {
     await tester.tap(find.text('Info'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Fumic - Magical Media Player'), findsOneWidget);
+    expect(find.text('Feel the music.'), findsOneWidget);
     expect(
       find.text('Keyboard Shortcuts', skipOffstage: false),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('Appearance applies and saves both application themes', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1100, 760));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final preferences = MemoryAppSettingsRepository();
+    final controller = _testController(appSettingsRepository: preferences);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(FumicApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    ThemeData theme() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
+    expect(theme().scaffoldBackgroundColor, const Color(0xFF111313));
+    expect(theme().colorScheme.surface, const Color(0xFF191E1A));
+    expect(theme().colorScheme.primary, const Color(0xFFAAE58D));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Appearance'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Original'));
+    await tester.pumpAndSettle();
+    expect(theme().scaffoldBackgroundColor, const Color(0xFF0C101B));
+    expect(theme().colorScheme.primary, const Color(0xFF8CE5D4));
+    expect(
+      (await preferences.loadVisualizerSettings()).appTheme,
+      FumicThemeChoice.original,
+    );
+
+    await tester.tap(find.text('Material Dark'));
+    await tester.pumpAndSettle();
+    expect(theme().scaffoldBackgroundColor, const Color(0xFF111313));
+    expect(
+      (await preferences.loadVisualizerSettings()).appTheme,
+      FumicThemeChoice.materialDark,
     );
   });
 
@@ -2194,8 +2239,14 @@ void main() {
       final selected = decorationFor('Skyfall');
       expect(selected.color, isNot(playing.color));
       expect(selected.color!.a, greaterThanOrEqualTo(0.85));
-      expect((playing.border! as Border).top.color, FumicTheme.accent);
-      expect((selected.border! as Border).top.color, FumicTheme.brand);
+      expect(
+        (playing.border! as Border).top.color,
+        FumicTheme.materialDark.accent,
+      );
+      expect(
+        (selected.border! as Border).top.color,
+        FumicTheme.materialDark.brand,
+      );
       expect(
         find.descendant(
           of: find.byType(HomeLibrary),

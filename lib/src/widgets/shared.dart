@@ -133,15 +133,17 @@ class RoundIconButton extends StatelessWidget {
           isSelected: active,
           style: IconButton.styleFrom(
             backgroundColor: isActive
-                ? const Color(0xD12E625B)
-                : const Color(0x99101828),
+                ? context.fumicColors.selectedControl
+                : context.fumicColors.control,
             foregroundColor: isActive
-                ? const Color(0xFFD6FFF6)
-                : const Color(0xFFE3E8F2),
-            hoverColor: FumicTheme.accent.withValues(alpha: 0.10),
-            focusColor: FumicTheme.accent.withValues(alpha: 0.18),
+                ? context.fumicColors.selectedControlText
+                : context.fumicColors.controlText,
+            hoverColor: context.fumicColors.accent.withValues(alpha: 0.10),
+            focusColor: context.fumicColors.accent.withValues(alpha: 0.18),
             side: BorderSide(
-              color: isActive ? FumicTheme.accent : const Color(0x33FFFFFF),
+              color: isActive
+                  ? context.fumicColors.accent
+                  : context.fumicColors.controlBorder,
               width: isActive ? 1.5 : 1,
             ),
             shape: RoundedRectangleBorder(
@@ -159,8 +161,8 @@ class RoundIconButton extends StatelessWidget {
                   child: Container(
                     width: 3,
                     height: 3,
-                    decoration: const BoxDecoration(
-                      color: FumicTheme.accent,
+                    decoration: BoxDecoration(
+                      color: context.fumicColors.accent,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -194,8 +196,8 @@ class PlayButton extends StatelessWidget {
         height: size,
         child: IconButton.filled(
           style: IconButton.styleFrom(
-            backgroundColor: FumicTheme.accent,
-            foregroundColor: const Color(0xFF062B30),
+            backgroundColor: context.fumicColors.accent,
+            foregroundColor: context.fumicColors.onPlay,
             hoverColor: Colors.white.withValues(alpha: 0.18),
             focusColor: Colors.white.withValues(alpha: 0.28),
             shape: const CircleBorder(),
@@ -311,12 +313,16 @@ class PlaybackMuteButton extends StatelessWidget {
           ],
         ),
         style: IconButton.styleFrom(
-          foregroundColor: muted ? FumicTheme.accent : FumicTheme.text,
+          foregroundColor: muted
+              ? context.fumicColors.accent
+              : context.fumicColors.text,
           backgroundColor: muted
-              ? const Color(0xD12E625B)
-              : const Color(0x99101828),
+              ? context.fumicColors.selectedControl
+              : context.fumicColors.control,
           side: BorderSide(
-            color: muted ? FumicTheme.accent : const Color(0x33FFFFFF),
+            color: muted
+                ? context.fumicColors.accent
+                : context.fumicColors.controlBorder,
             width: muted ? 1.5 : 1,
           ),
           shape: RoundedRectangleBorder(
@@ -361,8 +367,8 @@ class PlaybackSpeedControl extends StatelessWidget {
                         : Icons.speed_rounded,
                     size: 18,
                     color: (speed - option).abs() < 0.01
-                        ? FumicTheme.accent
-                        : FumicTheme.muted,
+                        ? context.fumicColors.accent
+                        : context.fumicColors.muted,
                   ),
                   const SizedBox(width: 10),
                   Text(_formatSpeed(option)),
@@ -375,9 +381,13 @@ class PlaybackSpeedControl extends StatelessWidget {
         height: compact ? 34 : 38,
         padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 12),
         decoration: BoxDecoration(
-          color: active ? const Color(0xD12E625B) : const Color(0x99101828),
+          color: active
+              ? context.fumicColors.selectedControl
+              : context.fumicColors.control,
           border: Border.all(
-            color: active ? FumicTheme.accent : const Color(0x33FFFFFF),
+            color: active
+                ? context.fumicColors.accent
+                : context.fumicColors.controlBorder,
             width: active ? 1.5 : 1,
           ),
           borderRadius: BorderRadius.circular(8),
@@ -388,13 +398,15 @@ class PlaybackSpeedControl extends StatelessWidget {
             Icon(
               Icons.speed_rounded,
               size: compact ? 15 : 17,
-              color: active ? FumicTheme.accent : const Color(0xFFB8C0CF),
+              color: active
+                  ? context.fumicColors.accent
+                  : context.fumicColors.subtleIcon,
             ),
             const SizedBox(width: 6),
             Text(
               _formatSpeed(speed),
               style: TextStyle(
-                color: active ? FumicTheme.accent : Colors.white,
+                color: active ? context.fumicColors.accent : Colors.white,
                 fontSize: compact ? 12 : 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -478,7 +490,7 @@ class ProgressTrack extends StatelessWidget {
                   Container(
                     height: 3,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: context.fumicColors.progressIdle,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -487,7 +499,7 @@ class ProgressTrack extends StatelessWidget {
                     child: Container(
                       height: 3,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: context.fumicColors.progressBuffered,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -497,7 +509,7 @@ class ProgressTrack extends StatelessWidget {
                     child: Container(
                       height: 3,
                       decoration: BoxDecoration(
-                        color: FumicTheme.accent,
+                        color: context.fumicColors.accent,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -514,7 +526,7 @@ class ProgressTrack extends StatelessWidget {
                       width: 12,
                       height: 12,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.fumicColors.progressThumb,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -566,8 +578,8 @@ class SoftBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xFFB8C0CF),
+        style: TextStyle(
+          color: context.fumicColors.subtleIcon,
           fontSize: 13,
           fontWeight: FontWeight.w800,
         ),

@@ -1,8 +1,11 @@
+import '../../src/models/fumic_theme_choice.dart';
+
 import 'visualizer_quality.dart';
 import 'visualizer_background.dart';
 
 class VisualizerSettings {
   const VisualizerSettings({
+    this.appTheme = FumicThemeChoice.materialDark,
     this.enabled = true,
     this.performanceMode = false,
     this.showBackgroundImage = true,
@@ -31,6 +34,7 @@ class VisualizerSettings {
   static const allowedWaveformBars = [64, 96, 128];
   static const allowedParticleCounts = [0, 40, 90, 150];
 
+  final FumicThemeChoice appTheme;
   final bool enabled;
 
   /// Kept for older persisted settings and tests. The new visualizer is fake
@@ -73,6 +77,7 @@ class VisualizerSettings {
       Duration(microseconds: (1000000 / effectiveFps).round());
 
   VisualizerSettings copyWith({
+    FumicThemeChoice? appTheme,
     bool? enabled,
     bool? performanceMode,
     bool? showBackgroundImage,
@@ -103,6 +108,7 @@ class VisualizerSettings {
             ? 90
             : 0);
     return VisualizerSettings(
+      appTheme: appTheme ?? this.appTheme,
       enabled: enabled ?? this.enabled,
       performanceMode: performanceMode ?? this.performanceMode,
       showBackgroundImage: showBackgroundImage ?? this.showBackgroundImage,
@@ -164,6 +170,7 @@ class VisualizerSettings {
     final legacyParticles = json['particles'] as bool?;
     final rawParticleCount = (json['particleCount'] as num?)?.toInt();
     return VisualizerSettings(
+      appTheme: FumicThemeChoice.fromJson(json['appTheme']),
       enabled: shouldApplyCurrentDefaults
           ? true
           : json['enabled'] as bool? ?? true,
@@ -215,6 +222,7 @@ class VisualizerSettings {
 
   Map<String, dynamic> toJson() {
     return {
+      'appTheme': appTheme.name,
       'enabled': enabled,
       'performanceMode': performanceMode,
       'showBackgroundImage': showBackgroundImage,

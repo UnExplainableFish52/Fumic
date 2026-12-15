@@ -58,7 +58,10 @@ class PlayerBar extends StatelessWidget {
               child: Text(
                 formatDuration(playback.position),
                 maxLines: 1,
-                style: const TextStyle(color: FumicTheme.muted, fontSize: 11),
+                style: TextStyle(
+                  color: context.fumicColors.timestamp,
+                  fontSize: 11,
+                ),
               ),
             ),
             Expanded(
@@ -77,7 +80,10 @@ class PlayerBar extends StatelessWidget {
                     : item?.durationLabel ?? '0:00',
                 maxLines: 1,
                 textAlign: TextAlign.right,
-                style: const TextStyle(color: FumicTheme.muted, fontSize: 11),
+                style: TextStyle(
+                  color: context.fumicColors.timestamp,
+                  fontSize: 11,
+                ),
               ),
             ),
           ],
@@ -105,7 +111,7 @@ class PlayerBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: FumicTheme.cardFill(context),
-            border: const Border(top: BorderSide(color: FumicTheme.edge)),
+            border: Border(top: BorderSide(color: context.fumicColors.edge)),
           ),
           child: compact
               ? Column(
@@ -173,32 +179,35 @@ class _NowPlayingPlaceholder extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF151B28),
+              color: context.fumicColors.playerField,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.music_note_rounded,
-              color: FumicTheme.muted,
+              color: context.fumicColors.muted,
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
+                const Text(
                   'Ready when you are',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Choose a track or video to get started.',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: FumicTheme.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: context.fumicColors.muted,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -262,8 +271,8 @@ class _NowPlaying extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       color: playback.error != null
-                          ? const Color(0xFFFFCC80)
-                          : FumicTheme.muted,
+                          ? context.fumicColors.warning
+                          : context.fumicColors.muted,
                     ),
                   ),
                 ),

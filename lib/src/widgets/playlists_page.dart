@@ -703,7 +703,9 @@ class _PlaylistRailTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected || active
-                  ? FumicTheme.accent.withValues(alpha: selected ? 0.72 : 0.42)
+                  ? context.fumicColors.accent.withValues(
+                      alpha: selected ? 0.72 : 0.42,
+                    )
                   : Colors.white.withValues(alpha: 0.07),
             ),
           ),
@@ -714,8 +716,8 @@ class _PlaylistRailTile extends StatelessWidget {
                     ? Icons.favorite_rounded
                     : Icons.queue_music_rounded,
                 color: selected || active
-                    ? FumicTheme.accent
-                    : const Color(0xFFB8C0CF),
+                    ? context.fumicColors.accent
+                    : context.fumicColors.subtleIcon,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -736,8 +738,8 @@ class _PlaylistRailTile extends StatelessWidget {
                             countLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: FumicTheme.muted,
+                            style: TextStyle(
+                              color: context.fumicColors.muted,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1025,7 +1027,7 @@ class _PlaylistToolbar extends StatelessWidget {
                     playlist.isFavourites
                         ? Icons.favorite_rounded
                         : Icons.queue_music_rounded,
-                    color: FumicTheme.accent,
+                    color: context.fumicColors.accent,
                   ),
                   const SizedBox(width: 10),
                   Flexible(
@@ -1148,7 +1150,7 @@ class _InlinePlaylistNameEditor extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0D141E),
+        color: context.fumicColors.playlistField,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
@@ -1224,9 +1226,9 @@ class _PlaylistTrackRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: nowPlaying
-              ? FumicTheme.accent.withValues(alpha: 0.55)
+              ? context.fumicColors.accent.withValues(alpha: 0.55)
               : missing
-              ? const Color(0xFF647084).withValues(alpha: 0.45)
+              ? context.fumicColors.inactive.withValues(alpha: 0.45)
               : Colors.white.withValues(alpha: 0.07),
         ),
       ),
@@ -1234,11 +1236,11 @@ class _PlaylistTrackRow extends StatelessWidget {
         children: [
           ReorderableDragStartListener(
             index: index,
-            child: const Padding(
-              padding: EdgeInsets.only(right: 10),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 10),
               child: Icon(
                 Icons.drag_indicator_rounded,
-                color: FumicTheme.muted,
+                color: context.fumicColors.muted,
               ),
             ),
           ),
@@ -1270,7 +1272,10 @@ class _PlaylistTrackRow extends StatelessWidget {
                   resolved?.artist ?? entry.path,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: FumicTheme.muted, fontSize: 13),
+                  style: TextStyle(
+                    color: context.fumicColors.muted,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -1304,11 +1309,11 @@ class _MissingArtwork extends StatelessWidget {
       width: 56,
       height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFF202A35),
+        color: context.fumicColors.placeholder,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: const Icon(Icons.link_off_rounded, color: FumicTheme.muted),
+      child: Icon(Icons.link_off_rounded, color: context.fumicColors.muted),
     );
   }
 }
@@ -1337,7 +1342,7 @@ class _PlaylistEmptyState extends StatelessWidget {
                   ? Icons.favorite_border_rounded
                   : Icons.queue_music_rounded,
               size: 62,
-              color: const Color(0xFF677186),
+              color: context.fumicColors.unavailable,
             ),
             const SizedBox(height: 16),
             const Text(
@@ -1345,10 +1350,10 @@ class _PlaylistEmptyState extends StatelessWidget {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Select a song or video, then add it here.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: FumicTheme.muted, fontSize: 15),
+              style: TextStyle(color: context.fumicColors.muted, fontSize: 15),
             ),
             const SizedBox(height: 18),
             Wrap(
@@ -1385,14 +1390,16 @@ class _MiniStatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: FumicTheme.accent.withValues(alpha: 0.14),
+        color: context.fumicColors.accent.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: FumicTheme.accent.withValues(alpha: 0.28)),
+        border: Border.all(
+          color: context.fumicColors.accent.withValues(alpha: 0.28),
+        ),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: FumicTheme.accent,
+        style: TextStyle(
+          color: context.fumicColors.accent,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),

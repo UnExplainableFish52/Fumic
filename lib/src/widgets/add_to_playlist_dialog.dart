@@ -75,9 +75,9 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xF0101828),
+              color: context.fumicColors.dialog,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: FumicTheme.edge),
+              border: Border.all(color: context.fumicColors.edge),
               boxShadow: FumicTheme.panelShadow,
             ),
             child: Column(
@@ -86,9 +86,9 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.playlist_add_rounded,
-                      color: FumicTheme.accent,
+                      color: context.fumicColors.accent,
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
@@ -153,12 +153,15 @@ class _AddToPlaylistDialogState extends State<AddToPlaylistDialog> {
                           hintText: 'New playlist name',
                           prefixIcon: const Icon(Icons.add_rounded),
                           filled: true,
-                          fillColor: const Color(0xFF070B11),
-                          border: _border(Colors.white.withValues(alpha: 0.10)),
+                          fillColor: context.fumicColors.dialogField,
+                          border: _border(context.fumicColors.fieldBorder),
                           enabledBorder: _border(
                             Colors.white.withValues(alpha: 0.10),
                           ),
-                          focusedBorder: _border(FumicTheme.accent, width: 2),
+                          focusedBorder: _border(
+                            context.fumicColors.accent,
+                            width: 2,
+                          ),
                         ),
                       ),
                     ),
@@ -317,7 +320,7 @@ class _SelectedTrack extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A2230),
+        color: context.fumicColors.dialogRow,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -345,7 +348,10 @@ class _SelectedTrack extends StatelessWidget {
                   item.artist,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: FumicTheme.muted, fontSize: 13),
+                  style: TextStyle(
+                    color: context.fumicColors.muted,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -389,13 +395,15 @@ class _PlaylistChoice extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF123842) : const Color(0xFF1A2230),
+            color: selected
+                ? context.fumicColors.selectedDialogRow
+                : context.fumicColors.dialogRow,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected
-                  ? FumicTheme.accent
+                  ? context.fumicColors.accent
                   : exists
-                  ? FumicTheme.accent.withValues(alpha: 0.42)
+                  ? context.fumicColors.accent.withValues(alpha: 0.42)
                   : Colors.white.withValues(alpha: 0.07),
               width: selected ? 2 : 1,
             ),
@@ -406,7 +414,9 @@ class _PlaylistChoice extends StatelessWidget {
                 exists
                     ? Icons.check_circle_rounded
                     : Icons.playlist_play_rounded,
-                color: exists ? FumicTheme.accent : const Color(0xFFB8C0CF),
+                color: exists
+                    ? context.fumicColors.accent
+                    : context.fumicColors.subtleIcon,
               ),
               const SizedBox(width: 12),
               Expanded(

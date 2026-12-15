@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const shortName = 'Fumic';
-  const fullTitle = 'Fumic - Magical Media Player';
 
   test('launcher surfaces use the short app name', () {
     final androidManifest = File(
@@ -28,7 +27,7 @@ void main() {
     expect(installer, contains('Name: "{group}\\{#MyAppName}"'));
   });
 
-  test('product metadata keeps the full app title', () {
+  test('product metadata uses the official app name', () {
     final windowsMain = File('windows/runner/main.cpp').readAsStringSync();
     final windowsResources = File(
       'windows/runner/Runner.rc',
@@ -38,11 +37,11 @@ void main() {
       'installer/windows/fumic-inno.iss',
     ).readAsStringSync();
 
-    expect(windowsMain, contains('window.Create(L"$fullTitle"'));
-    expect(windowsResources, contains('VALUE "FileDescription", "$fullTitle"'));
-    expect(windowsResources, contains('VALUE "ProductName", "$fullTitle"'));
-    expect(webIndex, contains('<title>$fullTitle</title>'));
-    expect(installer, contains('#define MyAppFullName "$fullTitle"'));
+    expect(windowsMain, contains('window.Create(L"$shortName"'));
+    expect(windowsResources, contains('VALUE "FileDescription", "$shortName"'));
+    expect(windowsResources, contains('VALUE "ProductName", "$shortName"'));
+    expect(webIndex, contains('<title>$shortName</title>'));
+    expect(installer, contains('#define MyAppFullName "$shortName"'));
     expect(installer, contains('AppName={#MyAppFullName}'));
     expect(installer, contains('UninstallDisplayName={#MyAppFullName}'));
   });

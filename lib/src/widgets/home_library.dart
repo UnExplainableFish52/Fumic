@@ -123,14 +123,14 @@ class _HomeLibraryState extends State<HomeLibrary> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF362A21),
+                  color: context.fumicColors.warningSurface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.folder_off_outlined,
-                      color: Color(0xFFFFCC80),
+                      color: context.fumicColors.warning,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -320,7 +320,7 @@ class _LibrarySummary extends StatelessWidget {
               : query.trim().isNotEmpty
               ? '$itemCount results in $total $noun'
               : '$total $noun · Your files, always local',
-          style: const TextStyle(color: FumicTheme.muted, fontSize: 14),
+          style: TextStyle(color: context.fumicColors.muted, fontSize: 14),
         ),
       ],
     );
@@ -429,19 +429,25 @@ class _SessionTimerBadgeState extends State<_SessionTimerBadge> {
         height: 42,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFF112832).withValues(alpha: 0.86),
+          color: context.fumicColors.scanSurface.withValues(alpha: 0.86),
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: FumicTheme.accent.withValues(alpha: 0.42)),
+          border: Border.all(
+            color: context.fumicColors.accent.withValues(alpha: 0.42),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.timer_rounded, size: 17, color: FumicTheme.accent),
+            Icon(
+              Icons.timer_rounded,
+              size: 17,
+              color: context.fumicColors.accent,
+            ),
             const SizedBox(width: 8),
             Text(
               'Session: ${_formatSessionDuration(_elapsed)}',
-              style: const TextStyle(
-                color: Color(0xFFDDE8ED),
+              style: TextStyle(
+                color: context.fumicColors.scanText,
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
               ),
@@ -487,11 +493,11 @@ class _GroupHeading extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFD6DAE2),
+              color: context.fumicColors.libraryEmptyText,
             ),
           ),
         ],
@@ -589,21 +595,21 @@ class _MediaTileState extends State<_MediaTile> {
           duration: const Duration(milliseconds: 160),
           decoration: BoxDecoration(
             color: widget.selected
-                ? const Color(
-                    0xFF293250,
-                  ).withValues(alpha: baseFill.a.clamp(0.86, 1.0))
+                ? context.fumicColors.selectedCard.withValues(
+                    alpha: baseFill.a.clamp(0.86, 1.0),
+                  )
                 : _focused
                 ? Color.alphaBlend(
-                    FumicTheme.brand.withValues(alpha: 0.12),
+                    context.fumicColors.brand.withValues(alpha: 0.12),
                     baseFill,
                   )
                 : baseFill,
             borderRadius: radius,
             border: Border.all(
               color: emphasized
-                  ? FumicTheme.brand
+                  ? context.fumicColors.brand
                   : widget.current
-                  ? FumicTheme.accent
+                  ? context.fumicColors.accent
                   : Colors.white.withValues(alpha: _hovered ? 0.18 : 0.08),
               // A constant width keeps the content still as selection moves.
               width: 2,
@@ -620,7 +626,7 @@ class _MediaTileState extends State<_MediaTile> {
                   child: Container(
                     width: 4,
                     decoration: BoxDecoration(
-                      color: FumicTheme.brand,
+                      color: context.fumicColors.brand,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -660,8 +666,8 @@ class _MediaTileState extends State<_MediaTile> {
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: widget.current
-                                      ? FumicTheme.accent
-                                      : FumicTheme.text,
+                                      ? context.fumicColors.accent
+                                      : context.fumicColors.text,
                                 ),
                               ),
                               const SizedBox(height: 5),
@@ -669,8 +675,8 @@ class _MediaTileState extends State<_MediaTile> {
                                 item.artist,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: FumicTheme.muted,
+                                style: TextStyle(
+                                  color: context.fumicColors.muted,
                                   fontSize: 13,
                                 ),
                               ),
@@ -678,8 +684,8 @@ class _MediaTileState extends State<_MediaTile> {
                                 const SizedBox(height: 5),
                                 Text(
                                   item.durationLabel,
-                                  style: const TextStyle(
-                                    color: FumicTheme.muted,
+                                  style: TextStyle(
+                                    color: context.fumicColors.muted,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -693,14 +699,14 @@ class _MediaTileState extends State<_MediaTile> {
                             widget.playing
                                 ? Icons.graphic_eq_rounded
                                 : Icons.pause_rounded,
-                            color: FumicTheme.accent,
+                            color: context.fumicColors.accent,
                             size: 20,
                           )
                         else if (item.kind == MediaKind.audio)
                           Text(
                             item.durationLabel,
-                            style: const TextStyle(
-                              color: FumicTheme.muted,
+                            style: TextStyle(
+                              color: context.fumicColors.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -765,10 +771,10 @@ class _EmptyLibrary extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: FumicTheme.accent.withValues(alpha: 0.07),
+                  color: context.fumicColors.accent.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: FumicTheme.accent.withValues(alpha: 0.15),
+                    color: context.fumicColors.accent.withValues(alpha: 0.15),
                   ),
                 ),
                 child: Icon(
@@ -776,7 +782,7 @@ class _EmptyLibrary extends StatelessWidget {
                       ? Icons.search_off_rounded
                       : Icons.library_music_outlined,
                   size: 42,
-                  color: FumicTheme.accent,
+                  color: context.fumicColors.accent,
                 ),
               ),
               const SizedBox(height: 18),
@@ -792,7 +798,7 @@ class _EmptyLibrary extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: FumicTheme.muted, height: 1.6),
+                style: TextStyle(color: context.fumicColors.muted, height: 1.6),
               ),
               if (!scanning) ...[
                 const SizedBox(height: 22),

@@ -113,33 +113,13 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'MAKE IT YOURS',
-                      style: TextStyle(
-                        color: FumicTheme.accent,
-                        fontSize: 11,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Settings',
-                      style: TextStyle(
-                        fontSize: 34,
-                        letterSpacing: -1,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Your library. Your atmosphere. Your way to listen.',
-                      style: TextStyle(color: FumicTheme.muted, height: 1.5),
-                    ),
-                  ],
+                child: Text(
+                  'Settings',
+                  style: TextStyle(
+                    fontSize: 34,
+                    letterSpacing: -1,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -156,20 +136,24 @@ class _SettingsPageState extends State<SettingsPage> {
                   avatar: Icon(
                     _sections[i].$1,
                     size: 18,
-                    color: _section == i ? FumicTheme.accent : FumicTheme.muted,
+                    color: _section == i
+                        ? context.fumicColors.accent
+                        : context.fumicColors.muted,
                   ),
                   label: Text(_sections[i].$2),
                   selected: _section == i,
                   showCheckmark: false,
-                  selectedColor: FumicTheme.accent.withValues(alpha: 0.12),
-                  backgroundColor: FumicTheme.inset,
+                  selectedColor: context.fumicColors.selectedChip,
+                  backgroundColor: context.fumicColors.inset,
                   labelStyle: TextStyle(
-                    color: _section == i ? FumicTheme.accent : FumicTheme.muted,
+                    color: _section == i
+                        ? context.fumicColors.accent
+                        : context.fumicColors.muted,
                   ),
                   side: BorderSide(
                     color: _section == i
-                        ? FumicTheme.accent.withValues(alpha: 0.35)
-                        : FumicTheme.edge,
+                        ? context.fumicColors.accent.withValues(alpha: 0.35)
+                        : context.fumicColors.edge,
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -182,18 +166,21 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 22),
           content,
           const SizedBox(height: 18),
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.check_circle_outline_rounded,
                 size: 15,
-                color: FumicTheme.accent,
+                color: context.fumicColors.accent,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Changes apply immediately. Appearance and visualizer preferences are saved automatically.',
-                  style: TextStyle(color: FumicTheme.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: context.fumicColors.muted,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
@@ -279,9 +266,9 @@ class _LibrarySection extends StatelessWidget {
         if (scanning) ...[
           const LinearProgressIndicator(minHeight: 2),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Finding your music and videos…',
-            style: TextStyle(color: FumicTheme.muted),
+            style: TextStyle(color: context.fumicColors.muted),
           ),
           const SizedBox(height: 16),
         ],
@@ -468,6 +455,20 @@ class _AppearanceSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
+      _Panel(
+        child: _SegmentedSettingTile<FumicThemeChoice>(
+          icon: Icons.palette_outlined,
+          title: 'Application theme',
+          subtitle: 'Choose the colors used throughout Fumic.',
+          selected: settings.appTheme,
+          segments: [
+            for (final theme in FumicThemeChoice.values)
+              ButtonSegment(value: theme, label: Text(theme.label)),
+          ],
+          onChanged: (theme) => onChanged(settings.copyWith(appTheme: theme)),
+        ),
+      ),
+      const SizedBox(height: 16),
       LayoutBuilder(
         builder: (context, constraints) {
           final preview = _Panel(child: _AppearancePreview(settings: settings));
@@ -596,7 +597,7 @@ class _AppearanceHeading extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, color: FumicTheme.accent, size: 22),
+      Icon(icon, color: context.fumicColors.accent, size: 22),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
@@ -609,8 +610,8 @@ class _AppearanceHeading extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: FumicTheme.muted,
+              style: TextStyle(
+                color: context.fumicColors.muted,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -653,8 +654,8 @@ class _OpacityControl extends StatelessWidget {
           ),
           Text(
             '${(value * 100).round()}%',
-            style: const TextStyle(
-              color: FumicTheme.accent,
+            style: TextStyle(
+              color: context.fumicColors.accent,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -663,8 +664,8 @@ class _OpacityControl extends StatelessWidget {
       const SizedBox(height: 6),
       Text(
         description,
-        style: const TextStyle(
-          color: FumicTheme.muted,
+        style: TextStyle(
+          color: context.fumicColors.muted,
           fontSize: 12,
           height: 1.4,
         ),
@@ -686,11 +687,11 @@ class _OpacityControl extends StatelessWidget {
         children: [
           Text(
             startLabel,
-            style: const TextStyle(color: FumicTheme.muted, fontSize: 11),
+            style: TextStyle(color: context.fumicColors.muted, fontSize: 11),
           ),
           Text(
             endLabel,
-            style: const TextStyle(color: FumicTheme.muted, fontSize: 11),
+            style: TextStyle(color: context.fumicColors.muted, fontSize: 11),
           ),
         ],
       ),
@@ -723,9 +724,9 @@ class _AppearancePreview extends StatelessWidget {
               if (settings.showBackgroundImage)
                 WallpaperImage(settings: settings, cacheWidth: 1200)
               else
-                const ColoredBox(color: FumicTheme.background),
+                ColoredBox(color: context.fumicColors.background),
               ColoredBox(
-                color: FumicTheme.background.withValues(
+                color: context.fumicColors.background.withValues(
                   alpha: settings.effectiveBackgroundOpacity,
                 ),
               ),
@@ -771,10 +772,10 @@ class _PreviewCard extends StatelessWidget {
     height: 64,
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
-      color: const Color(0xFF101828).withValues(alpha: opacity),
+      color: context.fumicColors.card.withValues(alpha: opacity),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(
-        color: playing ? FumicTheme.accent : FumicTheme.edge,
+        color: playing ? context.fumicColors.accent : context.fumicColors.edge,
         width: playing ? 1.5 : 1,
       ),
     ),
@@ -782,23 +783,27 @@ class _PreviewCard extends StatelessWidget {
       children: [
         Icon(
           playing ? Icons.graphic_eq_rounded : Icons.music_note_rounded,
-          color: playing ? FumicTheme.accent : FumicTheme.muted,
+          color: playing
+              ? context.fumicColors.accent
+              : context.fumicColors.muted,
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             playing ? 'Playing card' : 'Library card',
             style: TextStyle(
-              color: playing ? FumicTheme.accent : FumicTheme.text,
+              color: playing
+                  ? context.fumicColors.accent
+                  : context.fumicColors.text,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
         if (playing)
-          const Icon(
+          Icon(
             Icons.equalizer_rounded,
             size: 18,
-            color: FumicTheme.accent,
+            color: context.fumicColors.accent,
           ),
       ],
     ),
@@ -839,15 +844,15 @@ class _PlaybackSection extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.volume_up_outlined,
-                      color: FumicTheme.accent,
+                      color: context.fumicColors.accent,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(child: Text('Volume')),
                     Text(
                       '${(playback.volume * 100).round()}%',
-                      style: const TextStyle(color: FumicTheme.accent),
+                      style: TextStyle(color: context.fumicColors.value),
                     ),
                   ],
                 ),
@@ -864,7 +869,7 @@ class _PlaybackSection extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 10),
             child: Row(
               children: [
-                const Icon(Icons.speed_rounded, color: FumicTheme.accent),
+                Icon(Icons.speed_rounded, color: context.fumicColors.accent),
                 const SizedBox(width: 12),
                 const Expanded(child: Text('Playback speed')),
                 PlaybackSpeedControl(
@@ -970,9 +975,12 @@ class _PlayerControlsPreferences extends StatelessWidget {
                     : null,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Move the pointer, touch the player, or use a playback shortcut to show controls again.',
-                style: TextStyle(color: FumicTheme.muted, fontSize: 12),
+                style: TextStyle(
+                  color: context.fumicColors.muted,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -1016,7 +1024,10 @@ class _SettingsGroup extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(color: FumicTheme.muted, fontSize: 14),
+                style: TextStyle(
+                  color: context.fumicColors.muted,
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -1075,7 +1086,7 @@ class _FolderRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          const Icon(Icons.folder_rounded, color: Color(0xFFFFC247)),
+          Icon(Icons.folder_rounded, color: context.fumicColors.folderIcon),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -1117,7 +1128,7 @@ class _SwitchTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Icon(icon, color: FumicTheme.accent),
+          Icon(icon, color: context.fumicColors.accent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1133,7 +1144,10 @@ class _SwitchTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: FumicTheme.muted, fontSize: 13),
+                  style: TextStyle(
+                    color: context.fumicColors.muted,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -1181,7 +1195,7 @@ class _SegmentedSettingTile<T extends Object> extends StatelessWidget {
           );
           final copy = Row(
             children: [
-              Icon(icon, color: FumicTheme.accent),
+              Icon(icon, color: context.fumicColors.accent),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1197,8 +1211,8 @@ class _SegmentedSettingTile<T extends Object> extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: FumicTheme.muted,
+                      style: TextStyle(
+                        color: context.fumicColors.muted,
                         fontSize: 13,
                       ),
                     ),
@@ -1360,7 +1374,7 @@ class _BackgroundChoice extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: selected
-                          ? FumicTheme.accent
+                          ? context.fumicColors.accent
                           : Colors.white.withValues(alpha: 0.12),
                       width: selected ? 2 : 1,
                     ),
@@ -1372,11 +1386,10 @@ class _BackgroundChoice extends StatelessWidget {
                       fit: BoxFit.cover,
                       cacheWidth: 432,
                       filterQuality: FilterQuality.low,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const ColoredBox(
-                            color: FumicTheme.background,
-                            child: Icon(Icons.broken_image_outlined),
-                          ),
+                      errorBuilder: (context, error, stackTrace) => ColoredBox(
+                        color: context.fumicColors.background,
+                        child: Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),
@@ -1387,7 +1400,9 @@ class _BackgroundChoice extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: selected ? FumicTheme.accent : FumicTheme.muted,
+                    color: selected
+                        ? context.fumicColors.accent
+                        : context.fumicColors.muted,
                   ),
                 ),
               ],
@@ -1415,7 +1430,7 @@ class _CustomBackgroundChoice extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: FumicTheme.accent, width: 2),
+          border: Border.all(color: context.fumicColors.accent, width: 2),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -1435,8 +1450,8 @@ class _MissingCustomBackgroundPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFF202A35),
+    return ColoredBox(
+      color: context.fumicColors.placeholder,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -1444,7 +1459,7 @@ class _MissingCustomBackgroundPreview extends StatelessWidget {
           SizedBox(height: 2),
           Text(
             'Missing',
-            style: TextStyle(fontSize: 10, color: FumicTheme.muted),
+            style: TextStyle(fontSize: 10, color: context.fumicColors.muted),
           ),
         ],
       ),
@@ -1469,11 +1484,13 @@ class _StatusStrip extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: warning ? const Color(0xFF3C252A) : const Color(0xFF182431),
+        color: warning
+            ? context.fumicColors.errorSurface
+            : context.fumicColors.infoSurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: warning
-              ? const Color(0xFFD96C7A)
+              ? context.fumicColors.errorBorder
               : Colors.white.withValues(alpha: 0.08),
         ),
       ),
@@ -1481,7 +1498,9 @@ class _StatusStrip extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: warning ? const Color(0xFFFF9AA8) : FumicTheme.accent,
+            color: warning
+                ? context.fumicColors.error
+                : context.fumicColors.accent,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1520,11 +1539,11 @@ class _HoverSurfaceState extends State<_HoverSurface> {
         margin: widget.margin,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: _hovered ? const Color(0x99101828) : Colors.transparent,
+          color: _hovered ? context.fumicColors.hover : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _hovered
-                ? FumicTheme.accent.withValues(alpha: 0.32)
+                ? context.fumicColors.accent.withValues(alpha: 0.32)
                 : Colors.white.withValues(alpha: 0.07),
           ),
         ),
@@ -1546,7 +1565,7 @@ class _Panel extends StatelessWidget {
       decoration: BoxDecoration(
         color: FumicTheme.cardFill(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FumicTheme.edge),
+        border: Border.all(color: context.fumicColors.edge),
       ),
       child: child,
     );
@@ -1564,11 +1583,13 @@ class _SectionIcon extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: const Color(0xFF132E35),
+        color: context.fumicColors.badge,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: FumicTheme.accent.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: context.fumicColors.accent.withValues(alpha: 0.45),
+        ),
       ),
-      child: Icon(icon, color: FumicTheme.accent),
+      child: Icon(icon, color: context.fumicColors.accent),
     );
   }
 }

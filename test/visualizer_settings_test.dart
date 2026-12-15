@@ -3,6 +3,17 @@ import 'package:fumic/features/visualizer/fake_spectrum_generator.dart';
 import 'package:fumic/src/models/visualizer_settings.dart';
 
 void main() {
+  test('missing and unrecognized application themes use Material Dark', () {
+    expect(
+      VisualizerSettings.fromJson({}).appTheme,
+      FumicThemeChoice.materialDark,
+    );
+    expect(
+      VisualizerSettings.fromJson({'appTheme': 'unknown'}).appTheme,
+      FumicThemeChoice.materialDark,
+    );
+  });
+
   test(
     'full-player control visibility and delay persist with safe defaults',
     () {

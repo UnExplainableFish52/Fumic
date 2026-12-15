@@ -1,4 +1,6 @@
-# Fumic - Magical Media Player
+# Fumic
+
+**Feel the music.**
 
 Fumic is a free, open-source music and video player for Windows, built with Flutter and Dart. It plays the files on your computer, with keyboard shortcuts, playlists, and a customizable visualizer. No account or internet connection is needed for playback.
 
